@@ -331,14 +331,10 @@ export async function getArticle(rawUrl) {
   const image = meta('og:image') || null;
   const publishedAt = meta('article:published_time') || meta('datePublished') || null;
 
-  // Strip scripts/styles/nav/header/footer, then tags.
-  let text = html
+  // Prefer paragraph text so menus, sidebars and scripts do not dominate the article body.
+  const stripHtml = (fragment) => fragment
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<nav[\s\S]*?<\/nav>/gi, ' ')
-    .replace(/<header[\s\S]*?<\/header>/gi, ' ')
-    .replace(/<footer[\s\S]*?<\/footer>/gi, ' ')
-    .replace(/<aside[\s\S]*?<\/aside>/gi, ' ')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;/g, ' ')
     .replace(/&amp;/g, '&')
@@ -348,6 +344,19 @@ export async function getArticle(rawUrl) {
     .replace(/&#39;/g, "'")
     .replace(/\s+/g, ' ')
     .trim();
+  const paragraphMatches = [...html.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)]
+    .map((match) => stripHtml(match[1]))
+    .filter((paragraph) => paragraph.length > 40);
+  let text = paragraphMatches.join(' ');
+  if (text.length < 400) {
+    text = stripHtml(
+      html
+        .replace(/<nav[\s\S]*?<\/nav>/gi, ' ')
+        .replace(/<header[\s\S]*?<\/header>/gi, ' ')
+        .replace(/<footer[\s\S]*?<\/footer>/gi, ' ')
+        .replace(/<aside[\s\S]*?<\/aside>/gi, ' ')
+    );
+  }
   if (text.length > 12000) text = text.slice(0, 12000) + '…';
 
   const result = {

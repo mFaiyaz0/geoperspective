@@ -55,7 +55,10 @@ export function buildDepthLayers(article) {
 }
 
 export function extractKeywords(article, limit = 8) {
-  const text = `${article?.title || ''} ${article?.title || ''} ${article?.description || ''} ${article?.content || ''}`;
+  const hasSummary = (article?.description || '').trim().length > 40;
+  const text = hasSummary
+    ? `${article?.title || ''} ${article?.title || ''} ${article?.description || ''}`
+    : `${article?.title || ''} ${article?.title || ''} ${(article?.content || '').slice(0, 1800)}`;
   const counts = new Map();
   for (const raw of text.toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').split(/\s+/)) {
     if (raw.length < 4 || STOPWORDS.has(raw) || /^\d+$/.test(raw)) continue;
@@ -68,7 +71,10 @@ export function extractKeywords(article, limit = 8) {
 }
 
 export function detectActors(article) {
-  const text = `${article?.title || ''} ${article?.description || ''} ${article?.content || ''}`;
+  const hasSummary = (article?.description || '').trim().length > 40;
+  const text = hasSummary
+    ? `${article?.title || ''} ${article?.description || ''}`
+    : `${article?.title || ''} ${(article?.content || '').slice(0, 2000)}`;
   const found = ACTOR_PATTERNS.filter(([, pattern]) => pattern.test(text)).map(([name]) => name);
   return found.length ? found : ['Main parties in the report', 'Affected communities'];
 }
