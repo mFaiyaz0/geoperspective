@@ -31,6 +31,8 @@ export default function ReaderPage() {
   const [depth, setDepth] = useState(() => (['brief', 'intermediate', 'extended'].includes(currentPersona?.dataVector?.readingDepth) ? currentPersona.dataVector.readingDepth : 'brief'));
   const [citation, setCitation] = useState(null);
   const [progress, setProgress] = useState(0);
+  const [perspectivesData, setPerspectivesData] = useState(null);
+  const [perspectivesLoading, setPerspectivesLoading] = useState(false);
   const articleRef = useRef(null);
 
   const selected = useMemo(() => {
@@ -61,6 +63,18 @@ export default function ReaderPage() {
       });
     return () => { cancelled = true; };
   }, [selected, reload]);
+
+  useEffect(() => {
+    if (!selected) return;
+    let cancelled = false;
+    setPerspectivesLoading(true);
+    api
+      .getPerspectives(selected.id)
+      .then((res) => { if (!cancelled) setPerspectivesData(res); })
+      .catch(() => { if (!cancelled) setPerspectivesData(null); })
+      .finally(() => { if (!cancelled) setPerspectivesLoading(false); });
+    return () => { cancelled = true; };
+  }, [selected]);
 
   const layer = event?.layers?.[depth];
   const activeDepth = DEPTHS.find((item) => item.key === depth) || DEPTHS[0];
@@ -307,6 +321,46 @@ export default function ReaderPage() {
               </button>
             </aside>
           </div>
+
+          <section className="panel overflow-hidden" aria-label="How different platforms saw this news">
+            <div className="flex items-center justify-between border-b border-line px-5 py-3">
+              <div>
+                <p className="eyebrow">How different platforms saw this news</p>
+                <h3 className="mt-0.5 font-serif text-[19px] font-semibold">Parties and papers, side by side</h3>
+              </div>
+              <button type="button" onClick={() => navigate(`/events/${event.slug}/perspectives`)} className="btn btn-sm">
+                Full comparison <ArrowUpRight size={12} />
+              </button>
+            </div>
+            {perspectivesLoading && <p className="px-5 py-4 text-[12px] text-faint">Loading perspectives…</p>}
+            {!perspectivesLoading && perspectivesData?.perspectives?.length > 0 && (
+              <div className="grid gap-px bg-line md:grid-cols-2 xl:grid-cols-3">
+                {perspectivesData.perspectives.map((p) => (
+                  <article key={p.country} className="bg-surface px-4 py-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="eyebrow">{p.edition}</p>
+                        <h4 className="mt-1 font-serif text-[17px] font-bold leading-tight">{p.countryName}</h4>
+                      </div>
+                      <span className={`chip ${p.alignment === 'dissent' ? 'chip-amber' : p.alignment === 'consensus' ? 'chip-emerald' : 'chip-sand'}`}>{p.alignment}</span>
+                    </div>
+                    <p className="mt-2 font-serif text-[13.5px] font-semibold leading-snug text-ink">{p.stanceLabel}</p>
+                    <p className="mt-1.5 line-clamp-3 text-[12px] leading-relaxed text-muted">{p.coreNarrative}</p>
+                    <ul className="mt-2 space-y-1">
+                      {(p.sources || []).slice(0, 2).map((s) => (
+                        <li key={s.name} className="truncate font-mono text-[9.5px] text-faint">
+                          <a href={s.url} target="_blank" rel="noreferrer noopener" className="hover:text-amber">{s.name}</a>
+                        </li>
+                      ))}
+                    </ul>
+                  </article>
+                ))}
+              </div>
+            )}
+            {!perspectivesLoading && (!perspectivesData?.perspectives?.length) && (
+              <p className="px-5 py-4 text-[12px] text-faint">No perspectives available for this event.</p>
+            )}
+          </section>
         </>
       )}
 

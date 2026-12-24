@@ -24,7 +24,7 @@ const redSea = {
     features: { emergingTrends: 85, expertImpact: 88, historicalPrecedent: 78, regionalProximity: 82, humanitarianImpact: 90 },
     layers: {
       brief: {
-        minutes: 1,
+        minutes: 5,
         eyebrow: 'The 60-second brief',
         title: 'The world’s most expensive shortcut is under fire',
         paragraphs: [
@@ -78,7 +78,7 @@ const redSea = {
           'The Red Sea crisis is a military problem with an insurance market attached and a diplomatic solution somewhere behind it. Progress will come from sequencing, not from any single naval or political instrument.',
       },
       extended: {
-        minutes: 60,
+        minutes: 20,
         eyebrow: 'The analyst’s deep dive',
         title: 'Chokepoints, coalitions and the limits of naval power',
         paragraphs: [

@@ -30,7 +30,7 @@ const euMinerals = {
     },
     layers: {
       brief: {
-        minutes: 1,
+        minutes: 5,
         eyebrow: 'The 60-second brief',
         title: 'Europe’s minerals squeeze becomes industrial policy',
         paragraphs: [
@@ -90,7 +90,7 @@ const euMinerals = {
           'The Act is a bet that Europe can buy resilience with targets, permits, recycling and partnerships. Its weak point is delivery: mines and refineries cannot be legislated into existence on a political timetable.',
       },
       extended: {
-        minutes: 60,
+        minutes: 20,
         eyebrow: 'The analyst’s deep dive',
         title: 'The new mercantilism: Europe’s search for mineral security',
         paragraphs: [

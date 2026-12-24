@@ -24,7 +24,7 @@ const indiaChina = {
     },
     layers: {
       brief: {
-        minutes: 1,
+        minutes: 5,
         eyebrow: 'The 60-second brief',
         title: 'A narrow thaw on the roof of the world',
         paragraphs: [
@@ -85,7 +85,7 @@ const indiaChina = {
           'The thaw survives because it asks both governments to do small, verifiable things rather than settle the boundary. Its durability depends on keeping trade and security on parallel but connected tracks.',
       },
       extended: {
-        minutes: 60,
+        minutes: 20,
         eyebrow: 'The analyst’s deep dive',
         title: 'Between Panchsheel and Galwan: the long architecture of a bounded rivalry',
         paragraphs: [

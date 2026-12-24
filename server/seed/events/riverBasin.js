@@ -24,7 +24,7 @@ const riverBasin = {
     features: { emergingTrends: 80, expertImpact: 84, historicalPrecedent: 88, regionalProximity: 78, humanitarianImpact: 92 },
     layers: {
       brief: {
-        minutes: 1,
+        minutes: 5,
         eyebrow: 'The 60-second brief',
         title: 'Who owns the water when the glacier retreats?',
         paragraphs: [
@@ -77,7 +77,7 @@ const riverBasin = {
           'The treaty is narrow enough to be signed but consequential enough to matter. Its success depends on whether the data platform and finance facility are real, funded and trusted by the communities that live with the rivers.',
       },
       extended: {
-        minutes: 60,
+        minutes: 20,
         eyebrow: 'The analyst’s deep dive',
         title: 'Water, sovereignty and the climate commons',
         paragraphs: [
