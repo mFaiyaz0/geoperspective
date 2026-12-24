@@ -15,6 +15,15 @@ const FEATURE_LABELS = {
   humanitarianImpact: 'Humanitarian',
 };
 
+function PhotoCredit({ text }) {
+  if (!text) return null;
+  return (
+    <span className="pointer-events-none absolute bottom-0 right-0 bg-ink/75 px-1.5 py-0.5 font-sans text-[8.5px] font-semibold uppercase tracking-[0.06em] text-paper">
+      Photo: {text}
+    </span>
+  );
+}
+
 function EventCard({ event, index, lead = false }) {
   const peakFeature = useMemo(() => {
     return WEIGHT_META.map(({ key }) => ({ key, value: event.features?.[key] ?? 0 })).sort((a, b) => b.value - a.value)[0];
@@ -29,7 +38,31 @@ function EventCard({ event, index, lead = false }) {
       transition={{ layout: { type: 'spring', stiffness: 380, damping: 34 }, duration: 0.25, delay: Math.min(index * 0.04, 0.16) }}
       className="group border border-ink/25 bg-surface transition-colors hover:border-accent"
     >
-      <div className={`flex flex-col gap-5 p-5 sm:p-6 ${lead ? 'md:flex-row md:items-start md:justify-between' : 'md:flex-row md:items-start md:justify-between'}`}>
+      {lead && event.image && (
+        <Link to={`/events/${event.slug}/read`} className="relative block overflow-hidden border-b border-ink/20 bg-raised">
+          <img
+            src={event.image}
+            alt={event.title}
+            className="aspect-[16/9] w-full object-cover transition-transform duration-500 hover:scale-[1.02] md:aspect-[16/7]"
+          />
+          <PhotoCredit text={event.imageCredit} />
+        </Link>
+      )}
+      <div className="flex flex-col gap-5 p-5 sm:p-6 md:flex-row md:items-start md:justify-between">
+        {!lead && event.image && (
+          <Link
+            to={`/events/${event.slug}/read`}
+            className="relative block shrink-0 overflow-hidden border border-ink/20 bg-raised md:w-[200px] lg:w-[220px]"
+          >
+            <img
+              src={event.image}
+              alt={event.title}
+              loading="lazy"
+              className="aspect-[16/10] w-full object-cover transition-transform duration-500 hover:scale-[1.03]"
+            />
+            <PhotoCredit text={event.imageCredit} />
+          </Link>
+        )}
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-sans text-[10.5px] font-semibold uppercase tracking-[0.1em]">
             <span className="text-accent">{event.clusterId}</span>

@@ -10,6 +10,8 @@ const EXPERT = 'Expert Commentary';
 const redSea = {
   event: {
     slug: 'red-sea-maritime-security-trade-corridor-negotiations',
+    image: '/events/red-sea-shipping.jpg',
+    imageCredit: 'HopsonRoad / Wikimedia Commons, CC BY-SA 4.0',
     title: 'Global Maritime Security & Red Sea Trade Corridor Negotiations',
     subtitle:
       'Attacks on shipping in the Bab el-Mandeb have turned a chokepoint into a diplomatic test: can a patchwork of escorts, insurers and mediators keep global trade moving without widening the Middle East war?',

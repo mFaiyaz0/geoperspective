@@ -10,6 +10,8 @@ const EXPERT = 'Expert Commentary';
 const riverBasin = {
   event: {
     slug: 'transboundary-river-basin-climate-adaptation-treaty',
+    image: '/events/river-basin.jpg',
+    imageCredit: 'Carlos Delgado / Wikimedia Commons, CC BY-SA 3.0',
     title: 'Trans-Boundary River Basin & Climate Adaptation Treaty',
     subtitle:
       'Melting glaciers, erratic monsoons and unilateral dams are pushing riparian states toward a Himalayan water-and-climate pact — if sovereignty and data sharing can be reconciled.',

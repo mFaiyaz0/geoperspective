@@ -4,6 +4,8 @@ import indiaChinaScenarios from './indiaChinaScenarios.js';
 const indiaChina = {
   event: {
     slug: 'india-china-border-disengagement-trade-talks',
+    image: '/events/india-china-border.jpg',
+    imageCredit: 'NASA / Wikimedia Commons, public domain',
     title: 'India–China Border Disengagement and Bilateral Trade Talks',
     subtitle:
       'A tactical thaw along the Himalaya is testing whether the world’s two most populous economies can separate security competition from commerce.',

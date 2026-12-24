@@ -53,6 +53,8 @@ export async function listEvents(query = {}) {
         slug: event.slug,
         title: event.title,
         subtitle: event.subtitle,
+        image: event.image || '',
+        imageCredit: event.imageCredit || '',
         clusterId: event.clusterId,
         regionTags: event.regionTags,
         emergingTrend: event.emergingTrend,

@@ -21,6 +21,8 @@ const geopoliticalEventSchema = new mongoose.Schema(
     slug: { type: String, required: true, unique: true },
     title: { type: String, required: true },
     subtitle: { type: String, required: true },
+    image: { type: String, default: '' },
+    imageCredit: { type: String, default: '' },
     clusterId: { type: String, required: true, index: true },
     regionTags: [{ type: String, enum: ['US', 'China', 'India', 'Russia', 'EU', 'Global'], required: true }],
     emergingTrend: {

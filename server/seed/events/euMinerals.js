@@ -10,6 +10,8 @@ const EXPERT = 'Expert Commentary';
 const euMinerals = {
   event: {
     slug: 'eu-critical-minerals-supply-chain-resilience-act',
+    image: '/events/eu-critical-minerals.jpg',
+    imageCredit: 'Ken Lund / Wikimedia Commons, CC BY-SA 2.0',
     title: 'European Union Critical Minerals & Supply Chain Resilience Act',
     subtitle:
       'Brussels is turning its Raw Materials Act into hard targets, strategic projects and contested partnerships as China tightens export controls on rare earths and gallium.',
