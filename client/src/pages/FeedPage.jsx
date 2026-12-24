@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, BookOpenText, Columns3, Plus, RefreshCw, Waypoints } from 'lucide-react';
+import { ArrowUpRight, BookOpenText, Plus, RefreshCw } from 'lucide-react';
 import { useApp, WEIGHT_META } from '../context/AppContext.jsx';
 import WeightPanel from '../components/persona/WeightPanel.jsx';
 import PersonaModal from '../components/persona/PersonaModal.jsx';
@@ -130,9 +130,7 @@ function EventCard({ event, index, lead = false }) {
           {index === 0 ? 'Lead story' : `Story ${String(event.rank).padStart(2, '0')}`}
         </span>
         <div className="flex flex-wrap gap-2">
-          <Link to={`/events/${event.slug}/read`} className="btn btn-primary btn-sm"><BookOpenText size={12} /> Read brief</Link>
-          <Link to={`/events/${event.slug}/perspectives`} className="btn btn-sm"><Columns3 size={12} /> Compare</Link>
-          <Link to={`/graph?event=${event.id}`} className="btn btn-sm"><Waypoints size={12} /> Graph</Link>
+          <Link to={`/events/${event.slug}/read`} className="btn btn-primary btn-sm"><BookOpenText size={12} /> Read story</Link>
         </div>
       </div>
     </motion.article>
