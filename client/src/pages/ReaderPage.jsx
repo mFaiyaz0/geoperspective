@@ -33,6 +33,8 @@ export default function ReaderPage() {
   const [progress, setProgress] = useState(0);
   const [perspectivesData, setPerspectivesData] = useState(null);
   const [perspectivesLoading, setPerspectivesLoading] = useState(false);
+  const [partyPositionsData, setPartyPositionsData] = useState(null);
+  const [partyPositionsLoading, setPartyPositionsLoading] = useState(false);
   const articleRef = useRef(null);
 
   const selected = useMemo(() => {
@@ -73,6 +75,18 @@ export default function ReaderPage() {
       .then((res) => { if (!cancelled) setPerspectivesData(res); })
       .catch(() => { if (!cancelled) setPerspectivesData(null); })
       .finally(() => { if (!cancelled) setPerspectivesLoading(false); });
+    return () => { cancelled = true; };
+  }, [selected]);
+
+  useEffect(() => {
+    if (!selected) return;
+    let cancelled = false;
+    setPartyPositionsLoading(true);
+    api
+      .getPartyPositions(selected.id)
+      .then((res) => { if (!cancelled) setPartyPositionsData(res); })
+      .catch(() => { if (!cancelled) setPartyPositionsData(null); })
+      .finally(() => { if (!cancelled) setPartyPositionsLoading(false); });
     return () => { cancelled = true; };
   }, [selected]);
 
@@ -359,6 +373,48 @@ export default function ReaderPage() {
             )}
             {!perspectivesLoading && (!perspectivesData?.perspectives?.length) && (
               <p className="px-5 py-4 text-[12px] text-faint">No perspectives available for this event.</p>
+            )}
+          </section>
+
+          <section className="panel overflow-hidden" aria-label="What the parties said">
+            <div className="flex items-center justify-between border-b border-line px-5 py-3">
+              <div>
+                <p className="eyebrow">What the parties said</p>
+                <h3 className="mt-0.5 font-serif text-[19px] font-semibold">Party positions on this news</h3>
+              </div>
+              <span className="font-mono text-[10px] text-faint">{partyPositionsData?.parties?.length || 0} parties</span>
+            </div>
+            {partyPositionsLoading && <p className="px-5 py-4 text-[12px] text-faint">Loading party positions…</p>}
+            {!partyPositionsLoading && partyPositionsData?.parties?.length > 0 && (
+              <div className="grid gap-px bg-line md:grid-cols-2 xl:grid-cols-3">
+                {partyPositionsData.parties.map((p) => (
+                  <article key={`${p.country}-${p.shortName}`} className="bg-surface px-4 py-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="inline-block h-3 w-3 shrink-0 rounded-sm" style={{ backgroundColor: p.color || '#999' }} />
+                        <div>
+                          <p className="eyebrow">{p.countryName}</p>
+                          <h4 className="mt-0.5 font-serif text-[16px] font-bold leading-tight">{p.shortName}</h4>
+                        </div>
+                      </div>
+                      <span className={`chip ${p.alignment === 'dissent' ? 'chip-amber' : p.alignment === 'consensus' ? 'chip-emerald' : 'chip-sand'}`}>{p.alignment}</span>
+                    </div>
+                    <p className="mt-1 font-mono text-[9.5px] text-faint">{p.party}</p>
+                    <p className="mt-2 font-serif text-[12.5px] font-semibold leading-snug text-ink">{p.stanceLabel}</p>
+                    <p className="mt-1.5 line-clamp-4 text-[12px] leading-relaxed text-muted">{p.statement}</p>
+                    <ul className="mt-2 space-y-1">
+                      {(p.sources || []).slice(0, 2).map((s) => (
+                        <li key={s.name} className="truncate font-mono text-[9.5px] text-faint">
+                          <a href={s.url} target="_blank" rel="noreferrer noopener" className="hover:text-amber">{s.name}</a>
+                        </li>
+                      ))}
+                    </ul>
+                  </article>
+                ))}
+              </div>
+            )}
+            {!partyPositionsLoading && (!partyPositionsData?.parties?.length) && (
+              <p className="px-5 py-4 text-[12px] text-faint">No party positions available for this event.</p>
             )}
           </section>
         </>

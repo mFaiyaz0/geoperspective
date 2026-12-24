@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import GeopoliticalEvent from '../models/GeopoliticalEvent.js';
 import Perspective from '../models/Perspective.js';
+import PartyPosition from '../models/PartyPosition.js';
 import SourceEvidence from '../models/SourceEvidence.js';
 import { PeaceGraphNode, PeaceGraphEdge } from '../models/PeaceGraph.js';
 import UserPersona from '../models/UserPersona.js';
@@ -164,6 +165,40 @@ export async function getEventPerspectives(idOrSlug) {
       centerStance: center,
       alignedCountries: serialized.filter((p) => p.alignment === 'consensus').map((p) => p.country),
       dissentingCountries: serialized.filter((p) => p.alignment === 'dissent').map((p) => p.country),
+    },
+  };
+}
+
+export async function getEventPartyPositions(idOrSlug) {
+  const event = await resolveEvent(idOrSlug);
+  const parties = await PartyPosition.find({ event: event._id }).lean();
+  const sorted = parties.sort((a, b) => {
+    if (a.country !== b.country) return a.country.localeCompare(b.country);
+    return a.party.localeCompare(b.party);
+  });
+  const stances = sorted.map((p) => p.stance).sort((a, b) => a - b);
+  const center = stances.length ? stances[Math.floor(stances.length / 2)] : 0;
+  const serialized = sorted.map((p) => ({
+    ...p,
+    id: p._id,
+    alignment: p.stance === center ? 'consensus' : Math.abs(p.stance - center) >= 2 ? 'dissent' : 'lean',
+  }));
+  return {
+    event: {
+      id: event._id,
+      slug: event.slug,
+      title: event.title,
+      subtitle: event.subtitle,
+      clusterId: event.clusterId,
+      regionTags: event.regionTags,
+      confidenceScore: event.confidenceScore,
+      eventDate: event.eventDate,
+    },
+    parties: serialized,
+    consensus: {
+      centerStance: center,
+      alignedParties: serialized.filter((p) => p.alignment === 'consensus').map((p) => p.shortName),
+      dissentingParties: serialized.filter((p) => p.alignment === 'dissent').map((p) => p.shortName),
     },
   };
 }

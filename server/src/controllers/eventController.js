@@ -2,6 +2,7 @@ import {
   listEvents as listEventsService,
   getEventDetail,
   getEventPerspectives,
+  getEventPartyPositions,
   getEventGraph,
   searchGraphNodes,
 } from '../services/eventService.js';
@@ -18,6 +19,11 @@ export async function getEvent(req, res) {
 
 export async function listPerspectives(req, res) {
   const result = await getEventPerspectives(req.params.id);
+  res.json(result);
+}
+
+export async function listPartyPositions(req, res) {
+  const result = await getEventPartyPositions(req.params.id);
   res.json(result);
 }
 

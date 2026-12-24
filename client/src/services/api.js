@@ -22,6 +22,7 @@ const api = {
   getEvents: (params) => client.get('/events', { params }),
   getEvent: (id) => client.get(`/events/${id}`),
   getPerspectives: (id) => client.get(`/events/${id}/perspectives`),
+  getPartyPositions: (id) => client.get(`/events/${id}/parties`),
   getGraph: (id) => client.get(`/events/${id}/graph`),
   searchGraph: (params) => client.get('/graph/search', { params }),
   getScenarios: (eventId) => client.get(`/scenarios/${eventId}`),
