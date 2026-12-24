@@ -217,12 +217,15 @@ export default function NewsPage() {
                     ))}
                   </div>
                 )}
-                <Link
-                  to={`/news/read?url=${encodeURIComponent(article.url)}`}
-                  className="inline-flex items-center gap-1.5 font-sans text-[10px] font-bold uppercase tracking-[0.1em] text-accent hover:underline"
-                >
-                  Read here <ExternalLink size={11} />
-                </Link>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-faint">Progressive knowledge · 5 / 10 / 20 min</span>
+                  <Link
+                    to={`/news/read?url=${encodeURIComponent(article.url)}`}
+                    className="inline-flex items-center gap-1.5 font-sans text-[10px] font-bold uppercase tracking-[0.1em] text-accent hover:underline"
+                  >
+                    Read here <ExternalLink size={11} />
+                  </Link>
+                </div>
               </div>
             </article>
           ))}
