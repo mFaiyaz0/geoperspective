@@ -37,28 +37,28 @@ function activeSection(pathname) {
   return match ? match.to : '/';
 }
 
-function TopSearch({ compact = false }) {
+function TopSearch() {
   const navigate = useNavigate();
   const [q, setQ] = useState('');
   const submit = (event) => {
     event.preventDefault();
     const term = q.trim();
-    navigate(term ? `/news?q=${encodeURIComponent(term)}` : '/news');
+    navigate(term ? `/?q=${encodeURIComponent(term)}` : '/');
   };
   return (
-    <form onSubmit={submit} className={`flex items-center gap-2 ${compact ? 'w-full' : 'mx-auto w-full max-w-[420px]'}`}>
+    <form onSubmit={submit} className="mx-auto flex w-full max-w-[640px] items-center gap-2">
       <div className="relative flex-1">
         <Search size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-faint" />
         <input
           value={q}
           onChange={(event) => setQ(event.target.value)}
-          placeholder="Search any news…"
-          className="input !h-8 !pl-8 !text-[12px]"
-          aria-label="Search news"
+          placeholder="Search the news feed…"
+          className="input !h-9 !pl-8 !text-[13px]"
+          aria-label="Search the news feed"
         />
       </div>
-      <button type="submit" className="btn btn-sm" aria-label="Search news">
-        <Search size={12} />
+      <button type="submit" className="btn" aria-label="Search the news feed">
+        <Search size={12} /> Search
       </button>
     </form>
   );
@@ -74,13 +74,10 @@ function Masthead() {
     <header className="border-b-2 border-ink bg-paper">
       {/* Utility strip: ink bar, tiny uppercase links, the way The Wire opens. */}
       <div className="bg-ink text-paper">
-        <div className="mx-auto flex w-full max-w-[1240px] items-center gap-3 px-4 py-1.5 sm:px-6">
-          <p className="hidden truncate font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-paper/80 md:block">
+        <div className="mx-auto flex w-full max-w-[1240px] items-center justify-between gap-3 px-4 py-1.5 sm:px-6">
+          <p className="truncate font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-paper/80">
             Independent · Reader-funded intelligence desk
           </p>
-          <div className="min-w-0 flex-1">
-            <TopSearch compact />
-          </div>
           <div className="flex shrink-0 items-center gap-3">
             <span className="hidden font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-paper/70 sm:inline">
               {today}
@@ -138,15 +135,15 @@ function Masthead() {
   );
 }
 
-function MobileBar({ onOpen }) {
+function MobileBar({ onOpen, onSearch }) {
   return (
-    <div className="flex h-[52px] items-center gap-2 border-b border-ink/20 bg-surface px-4 lg:hidden">
+    <div className="flex h-[52px] items-center justify-between border-b border-ink/20 bg-surface px-4 lg:hidden">
       <Wordmark />
-      <div className="min-w-0 flex-1">
-        <TopSearch compact />
+      <div className="flex items-center gap-1">
+        <button type="button" onClick={onSearch} className="btn btn-ghost btn-sm" aria-label="Open command palette"><Search size={16} /></button>
+        <button type="button" onClick={onOpen} className="btn btn-ghost btn-sm" aria-label="Open navigation"><Menu size={18} /></button>
+        <span className="sr-only">Menu</span>
       </div>
-      <button type="button" onClick={onOpen} className="btn btn-ghost btn-sm" aria-label="Open navigation"><Menu size={18} /></button>
-      <span className="sr-only">Menu</span>
     </div>
   );
 }
@@ -177,8 +174,11 @@ export default function AppShell() {
   return (
     <div className="min-h-screen bg-paper">
       <Masthead />
-      <MobileBar onOpen={() => setMobileOpen(true)} />
+      <MobileBar onOpen={() => setMobileOpen(true)} onSearch={() => setPaletteOpen(true)} />
       <Ticker />
+      <div className="mx-auto w-full max-w-[1240px] px-4 pt-4 sm:px-6">
+        <TopSearch />
+      </div>
 
       <AnimatePresence>
         {mobileOpen && (

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, BookOpenText, Columns3, Plus, RefreshCw, Waypoints } from 'lucide-react';
 import { useApp, WEIGHT_META } from '../context/AppContext.jsx';
@@ -142,7 +142,15 @@ function EventCard({ event, index, lead = false }) {
 export default function FeedPage() {
   const { events, eventsLoading, eventsError, refreshEvents, personas, currentPersonaId, selectPersona, personalizationEnabled, eventMeta } = useApp();
   const [modalOpen, setModalOpen] = useState(false);
+  const [searchParams] = useSearchParams();
+  const searchQ = (searchParams.get('q') || '').trim();
   const today = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
+
+  const visibleEvents = useMemo(() => {
+    if (!searchQ) return events;
+    const term = searchQ.toLowerCase();
+    return events.filter((e) => [e.title, e.subtitle, e.clusterId, (e.regionTags || []).join(' ')].join(' ').toLowerCase().includes(term));
+  }, [events, searchQ]);
 
   return (
     <div className="space-y-8">
@@ -201,19 +209,25 @@ export default function FeedPage() {
             </p>
           </div>
 
+          {searchQ && (
+            <p className="mb-3 font-sans text-[11px] uppercase tracking-[0.1em] text-faint">
+              Search: {searchQ}
+            </p>
+          )}
+
           {eventsError && <div className="mb-4"><ErrorPanel message={eventsError} onRetry={refreshEvents} /></div>}
-          {eventsLoading && !events.length && <LoadingBlock label="Computing importance scores…" rows={3} />}
-          {!eventsLoading && !eventsError && events.length === 0 && (
+          {eventsLoading && !visibleEvents.length && <LoadingBlock label="Computing importance scores…" rows={3} />}
+          {!eventsLoading && !eventsError && visibleEvents.length === 0 && (
             <EmptyState
-              title="No events in the repository"
-              body="Run npm run seed to load the four geopolitical clusters, then refresh this view."
+              title={searchQ ? `No events match “${searchQ}”` : 'No events in the repository'}
+              body={searchQ ? 'Try a different term, or clear the search to see all events.' : 'Run npm run seed to load the four geopolitical clusters, then refresh this view.'}
               action={<button type="button" onClick={refreshEvents} className="btn btn-primary">Refresh feed</button>}
             />
           )}
-          {events.length > 0 && (
+          {visibleEvents.length > 0 && (
             <motion.div layout className={`space-y-4 transition-opacity ${eventsLoading ? 'opacity-80' : 'opacity-100'}`}>
               <AnimatePresence mode="popLayout" initial={false}>
-                {events.map((event, index) => <EventCard key={event.id} event={event} index={index} lead={index === 0} />)}
+                {visibleEvents.map((event, index) => <EventCard key={event.id} event={event} index={index} lead={index === 0} />)}
               </AnimatePresence>
             </motion.div>
           )}

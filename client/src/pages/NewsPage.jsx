@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import { Clock3, ExternalLink, Globe2, Newspaper, RefreshCw, Search } from 'lucide-react';
 import api from '../services/api.js';
 import { EmptyState, ErrorPanel, LoadingBlock, PageHeader, formatDate } from '../components/ui/Primitives.jsx';
@@ -47,11 +46,10 @@ function NewsImage({ src, alt }) {
 }
 
 export default function NewsPage() {
-  const [searchParams] = useSearchParams();
   const [articles, setArticles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [query, setQuery] = useState(searchParams.get('q') || '');
+  const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [category, setCategory] = useState('general');
   const [language, setLanguage] = useState('');
@@ -64,11 +62,6 @@ export default function NewsPage() {
     const timer = setTimeout(() => setDebouncedQuery(query.trim()), 450);
     return () => clearTimeout(timer);
   }, [query]);
-
-  useEffect(() => {
-    const q = searchParams.get('q');
-    if (q !== null) setQuery(q);
-  }, [searchParams]);
 
   const load = useCallback(async () => {
     setLoading(true);
