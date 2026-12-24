@@ -1,0 +1,214 @@
+/**
+ * Design system modelled on The Wire (thewire.in).
+ *
+ * White paper, ink-black text, one red accent, cream highlights and
+ * sharp square edges. Besley carries headlines, Source Sans 3 carries
+ * labels and UI, PT Serif carries the long-form article text.
+ *
+ * Colors are CSS variables so both themes stay in sync.
+ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Light theme: white paper, ink black. */
+  --paper: 255 255 255;
+  --surface: 255 255 255;
+  --raised: 242 238 227;
+  --cream: 236 226 200;
+  --line: 228 228 228;
+  --ink: 28 29 26;
+  --muted: 70 70 70;
+  --faint: 130 124 118;
+
+  /* Brand red: #cd2529. */
+  --accent: 205 37 41;
+  --accent-ink: 255 255 255;
+  --accent-soft: 251 234 233;
+
+  color-scheme: light;
+}
+
+html[data-theme='dark'] {
+  --paper: 28 29 26;
+  --surface: 36 37 32;
+  --raised: 50 49 42;
+  --cream: 62 54 36;
+  --line: 68 66 56;
+  --ink: 244 240 230;
+  --muted: 198 192 180;
+  --faint: 146 140 126;
+
+  --accent: 224 74 64;
+  --accent-ink: 255 255 255;
+  --accent-soft: 62 32 30;
+
+  color-scheme: dark;
+}
+
+* { border-color: rgb(var(--line)); }
+
+html { scroll-behavior: smooth; }
+
+body {
+  @apply bg-paper text-ink font-sans antialiased;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+::selection { background: rgb(var(--accent) / 0.2); color: rgb(var(--ink)); }
+
+/* Headlines: Besley, bold, tight. */
+h1, h2, h3, h4 { @apply font-display; letter-spacing: -0.01em; }
+
+button, a, input, select, textarea { outline: none; }
+:focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgb(var(--line)); border-radius: 0; border: 2px solid rgb(var(--paper)); }
+::-webkit-scrollbar-thumb:hover { background: rgb(var(--faint)); }
+
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: rgb(var(--line));
+  border-radius: 0;
+  cursor: pointer;
+}
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  background: rgb(var(--accent));
+  border: 2px solid rgb(var(--paper));
+  border-radius: 0;
+}
+input[type='range']::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  background: rgb(var(--accent));
+  border: 2px solid rgb(var(--paper));
+  border-radius: 0;
+}
+
+@layer components {
+  .panel { @apply bg-surface border border-ink/20 rounded; }
+  .panel-raised { @apply bg-raised border border-ink/20 rounded; }
+
+  /* Section / category label: red, uppercase, bold Source Sans 3. */
+  .eyebrow { @apply font-sans text-[11px] font-bold uppercase tracking-[0.1em] text-accent; }
+  .mono { @apply font-mono tabular-nums; }
+  .headline { @apply font-display font-bold text-ink; }
+  .display { @apply font-display font-bold text-ink; letter-spacing: -0.015em; }
+  .muted { @apply text-muted; }
+  .faint { @apply text-faint; }
+  .hair-t { @apply border-t border-line; }
+  .hair-b { @apply border-b border-line; }
+  .mono-label { @apply font-sans text-[10.5px] font-bold uppercase tracking-[0.1em] text-faint; }
+
+  /* Primary action: solid Wire red. */
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded border border-ink bg-transparent px-3.5 py-2 font-sans text-[11px] font-bold uppercase tracking-[0.08em] text-ink transition-colors duration-150 hover:bg-ink hover:text-paper disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-primary {
+    @apply border-accent bg-accent text-accent-ink hover:border-ink hover:bg-ink hover:text-paper;
+  }
+  .btn-ghost { @apply border-transparent text-muted hover:border-line hover:bg-raised hover:text-ink; }
+  .btn-danger { @apply border-crimson/50 text-crimson hover:border-crimson hover:bg-crimson hover:text-paper; }
+  .btn-sm { @apply px-2.5 py-1.5 text-[10px]; }
+
+  /* Tags: red outline box, uppercase. */
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-[0px] border border-line bg-paper px-1.5 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-[0.08em] text-muted;
+  }
+  .chip-cyan { @apply border-accent text-accent; }
+  .chip-emerald { @apply border-emerald/60 text-emerald; }
+  .chip-amber { @apply border-accent text-accent; }
+  .chip-crimson { @apply border-crimson text-crimson; }
+  .chip-sand { @apply border-sand text-sand; }
+
+  .input {
+    @apply w-full rounded border border-ink/25 bg-paper px-3 py-2 text-[14px] text-ink placeholder:text-faint focus:border-accent;
+  }
+  .select {
+    @apply w-full appearance-none rounded border border-ink/25 bg-paper px-3 py-2 pr-8 text-[13px] text-ink focus:border-accent;
+  }
+
+  /* Paper, not a grid: the class stays as a layout hook only. */
+  .dot-grid { background-image: none; }
+
+  /* Long-form body: PT Serif, generous leading, the way The Wire sets stories. */
+  .article-prose p { @apply font-article text-[18px] leading-[1.8] text-ink/90 mb-5; }
+  .article-prose p:first-of-type::first-letter { float: none; }
+
+  .cite-btn {
+    @apply mx-0.5 inline-flex h-[16px] min-w-[16px] translate-y-[-3px] items-center justify-center rounded-[1px] border border-accent bg-accent-soft px-1 font-sans text-[9px] font-bold leading-none text-accent transition-colors hover:bg-accent hover:text-accent-ink;
+  }
+
+  .nav-link {
+    @apply relative flex items-center gap-3 border-l-2 border-transparent px-4 py-2.5 text-[13px] font-medium text-muted transition-colors hover:bg-raised hover:text-ink;
+  }
+  .nav-link.active { @apply border-accent bg-raised text-ink; }
+
+  .ticker-track { display: flex; width: max-content; animation: ticker 58s linear infinite; }
+  .ticker-wrap:hover .ticker-track { animation-play-state: paused; }
+
+  .slider-row input[type='range'] { @apply w-full; }
+
+  .focus-diff .perspective-col[data-align='lean'] .narrative-cell { opacity: 0.45; }
+  .focus-diff .perspective-col[data-align='dissent'] .narrative-cell {
+    border-left: 2px solid rgb(var(--accent));
+    background: rgb(var(--accent) / 0.05);
+    padding-left: 10px;
+  }
+  .focus-diff .perspective-col[data-align='consensus'] .narrative-cell {
+    border-left: 2px solid #2E7D32;
+    background: rgb(46 125 50 / 0.05);
+    padding-left: 10px;
+  }
+  .focus-diff .claim-row { position: relative; }
+  .focus-diff .claim-row[data-status='contradicted'] {
+    border-left: 2px solid #B71C1C;
+    background: rgb(183 28 28 / 0.07);
+    padding-left: 9px;
+  }
+  .focus-diff .claim-row[data-status='corroborated'] {
+    border-left: 2px solid #2E7D32;
+    background: rgb(46 125 50 / 0.06);
+    padding-left: 9px;
+  }
+  .focus-diff .claim-row[data-status='supported'] { opacity: 0.55; }
+
+  .scanline { display: none; }
+
+  .lift { transition: color 160ms ease, border-color 160ms ease; }
+  .lift:hover { border-color: rgb(var(--accent)); }
+
+  /* Print-style rule: a 1px line that reads as newsprint, not UI chrome. */
+  .rule { @apply border-t border-line; }
+}
+
+@layer utilities {
+  .text-balance { text-wrap: balance; }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+  .scrollbar-none { scrollbar-width: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .writing-vertical { writing-mode: vertical-rl; }
+}
+
+@keyframes ticker {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track { animation: none; }
+  .animate-pulsedash, .animate-blink { animation: none; }
+  * { scroll-behavior: auto !important; }
+}

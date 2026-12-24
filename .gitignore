@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+.env.local
+.env.bak
+*.env.bak
+
+# Local AI tooling, not part of the app
+.agents/
+.claude/
+skills-lock.json
+.DS_Store
+npm-debug.log*
+*.log

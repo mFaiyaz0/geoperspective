@@ -1,0 +1,295 @@
+import { URL } from 'node:url';
+
+const BASE_URL = 'https://api.currentsapi.services/v1/';
+const LATEST_NEWS_PATH = 'latest-news';
+const SEARCH_PATH = 'search';
+const CACHE_TTL_MS = 30 * 60 * 1000;
+const TRANSLATION_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const newsCache = new Map();
+const translationCache = new Map();
+
+const DEFAULT_LANGUAGES = (process.env.NEWS_LANGUAGES || 'en').split(',')
+  .map((value) => value.trim().toLowerCase())
+  .filter(Boolean);
+
+function cacheKey(params) {
+  return JSON.stringify(params);
+}
+
+function getApiKey() {
+  const key = process.env.CURRENTS_API_KEY;
+  if (!key) {
+    const error = new Error('CURRENTS_API_KEY is not configured on the server.');
+    error.status = 503;
+    throw error;
+  }
+  return key;
+}
+
+function sourceFromUrl(url) {
+  try {
+    return (new URL(url).hostname.replace(/^www\./, ''));
+  } catch {
+    return 'Unknown source';
+  }
+}
+
+function deeplHost(apiKey) {
+  return apiKey.endsWith(':fx') ? 'api-free.deepl.com' : 'api.deepl.com';
+}
+
+async function translateWithDeepL(texts, apiKey) {
+  const host = deeplHost(apiKey);
+  const translated = [];
+  const chunkSize = 50;
+  for (let i = 0; i < texts.length; i += chunkSize) {
+    const chunk = texts.slice(i, i + chunkSize);
+    const response = await fetch(`https://${host}/v2/translate`, {
+      method: 'POST',
+      headers: {
+        Authorization: `DeepL-Auth-Key ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ text: chunk, target_lang: 'EN' }),
+    });
+    if (!response.ok) {
+      const body = await response.text().catch(() => '');
+      throw new Error(`DeepL returned ${response.status}${body ? `: ${body.slice(0, 160)}` : ''}`);
+    }
+    const json = await response.json();
+    translated.push(...(json.translations || []).map((item) => item.text));
+  }
+  return translated;
+}
+
+async function translateWithMyMemory(text, sourceLanguage) {
+  const key = `${sourceLanguage}:${text}`;
+  const cached = translationCache.get(key);
+  if (cached && Date.now() - cached.at < TRANSLATION_CACHE_TTL_MS) {
+    return cached.value;
+  }
+
+  const email = process.env.MYMEMORY_EMAIL;
+  const url = new URL('https://api.mymemory.translated.net/get');
+  url.searchParams.set('q', text.slice(0, 480));
+  url.searchParams.set('langpair', `${sourceLanguage}|en`);
+  if (email) url.searchParams.set('de', email);
+
+  try {
+    const response = await fetch(url, { headers: { Accept: 'application/json' } });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const json = await response.json();
+    const translated = json?.responseData?.translatedText?.trim();
+    const warning = /MYMEMORY WARNING/i.test(translated || '');
+    const value = !translated || warning || translated === text
+      ? { text, translated: false }
+      : { text: translated, translated: true };
+    translationCache.set(key, { at: Date.now(), value });
+    return value;
+  } catch {
+    const value = { text, translated: false };
+    translationCache.set(key, { at: Date.now(), value });
+    return value;
+  }
+}
+
+async function translateArticles(articles) {
+  const deeplKey = process.env.DEEPL_API_KEY;
+  const targets = [];
+  articles.forEach((article, index) => {
+    if (article.language && article.language !== 'en') {
+      if (article.title) targets.push({ index, field: 'title', text: article.title, language: article.language });
+      if (article.description) targets.push({ index, field: 'description', text: article.description, language: article.language });
+    }
+  });
+
+  if (!targets.length) {
+    return articles.map((article) => ({
+      ...article,
+      originalTitle: article.title,
+      originalDescription: article.description,
+      translated: false,
+    }));
+  }
+
+  const result = articles.map((article) => ({
+    ...article,
+    originalTitle: article.title,
+    originalDescription: article.description,
+    translated: false,
+  }));
+
+  if (deeplKey) {
+    try {
+      const translatedTexts = await translateWithDeepL(targets.map((item) => item.text), deeplKey);
+      targets.forEach((item, position) => {
+        const translated = translatedTexts[position];
+        if (translated && translated.trim()) {
+          result[item.index][item.field] = translated.trim();
+          result[item.index].translated = true;
+        }
+      });
+      return result;
+    } catch (error) {
+      console.error('[GeoPerspective API] DeepL translation failed, falling back to MyMemory:', error.message);
+    }
+  }
+
+  await Promise.all(targets.map(async (item) => {
+    const translated = await translateWithMyMemory(item.text, item.language);
+    if (translated.translated) {
+      result[item.index][item.field] = translated.text;
+      result[item.index].translated = true;
+    }
+  }));
+
+  return result;
+}
+
+async function fetchCurrents(language, { country, category, imagesOnly } = {}) {
+  const apiKey = getApiKey();
+  const url = new URL(`${BASE_URL}/latest-news`);
+  if (language && language !== 'all') url.searchParams.set('language', language);
+  if (country) url.searchParams.set('country', country);
+  if (category) url.searchParams.set('category', category);
+  if (imagesOnly) url.searchParams.set('has_image', 'true');
+  url.searchParams.set('page_size', '20');
+
+  const response = await fetch(url, {
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'User-Agent': 'GeoPerspective/1.0',
+      Accept: 'application/json',
+    },
+  });
+
+  if (!response.ok) {
+    const body = await response.text().catch(() => '');
+    const error = new Error(`Currents News API returned ${response.status}${body ? `: ${body.slice(0, 180)}` : ''}`);
+    error.status = response.status >= 500 ? 502 : response.status;
+    throw error;
+  }
+
+  const json = await response.json();
+  if (json.status && json.status !== 'ok') {
+    const error = new Error(json.message || 'Currents News API returned an unexpected status.');
+    error.status = 502;
+    throw error;
+  }
+
+  return (json.news || []).map((article) => ({
+    id: article.id,
+    title: article.title,
+    description: article.description,
+    url: article.url,
+    image: article.image || null,
+    author: article.author || null,
+    source: sourceFromUrl(article.url),
+    language: article.language || 'unknown',
+    categories: Array.isArray(article.category) ? article.category : [],
+    publishedAt: article.published,
+  }));
+}
+
+export async function getNews({ language, country, category, keywords, page = 1, pageSize = 20, imagesOnly = false } = {}) {
+  const selectedLanguage = !language || language === 'all' ? 'all' : language;
+  const params = { language: selectedLanguage, country, category, keywords, page, pageSize, imagesOnly };
+  const key = cacheKey(params);
+  const cached = newsCache.get(key);
+  if (cached && Date.now() - cached.at < CACHE_TTL_MS) {
+    return cached.value;
+  }
+
+  const apiKey = getApiKey();
+  let rawArticles = [];
+
+  if (keywords) {
+    const url = new URL(`${BASE_URL}/search`);
+    url.searchParams.set('keywords', keywords);
+    if (selectedLanguage !== 'all') url.searchParams.set('language', selectedLanguage);
+    if (country) url.searchParams.set('country', country);
+    if (category) url.searchParams.set('category', category);
+    if (imagesOnly) url.searchParams.set('has_image', 'true');
+    url.searchParams.set('page_number', String(page));
+    url.searchParams.set('page_size', String(Math.min(20, Math.max(1, pageSize))));
+
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'User-Agent': 'GeoPerspective/1.0',
+        Accept: 'application/json',
+      },
+    });
+    if (!response.ok) {
+      const body = await response.text().catch(() => '');
+      const error = new Error(`Currents News API returned ${response.status}${body ? `: ${body.slice(0, 180)}` : ''}`);
+      error.status = response.status >= 500 ? 502 : response.status;
+      throw error;
+    }
+    const json = await response.json();
+    if (json.status && json.status !== 'ok') {
+      const error = new Error(json.message || 'Currents News API returned an unexpected status.');
+      error.status = 502;
+      throw error;
+    }
+    rawArticles = (json.news || []).map((article) => ({
+      id: article.id,
+      title: article.title,
+      description: article.description,
+      url: article.url,
+      image: article.image || null,
+      author: article.author || null,
+      source: sourceFromUrl(article.url),
+      language: article.language || 'unknown',
+      categories: Array.isArray(article.category) ? article.category : [],
+      publishedAt: article.published,
+    }));
+  } else if (selectedLanguage === 'all') {
+    const languageSet = DEFAULT_LANGUAGES.length ? DEFAULT_LANGUAGES : ['en'];
+    const batches = await Promise.allSettled(languageSet.map((lang) => fetchCurrents(lang, { country, category, imagesOnly })));
+    const seen = new Set();
+    for (const batch of batches) {
+      if (batch.status !== 'fulfilled') continue;
+      for (const article of batch.value) {
+        const identity = article.id || article.url;
+        if (seen.has(identity)) continue;
+        seen.add(identity);
+        rawArticles.push(article);
+      }
+    }
+    rawArticles.sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
+  } else {
+    rawArticles = await fetchCurrents(selectedLanguage, { country, category, imagesOnly });
+  }
+
+  if (country) {
+    // Currents country filtering is server-side only for latest-news; keep client-side safety net minimal.
+  }
+  if (category) {
+    rawArticles = rawArticles.filter((article) => article.categories.includes(category));
+  }
+  if (imagesOnly) {
+    rawArticles = rawArticles.filter((article) => article.image);
+  }
+
+  const pageSizeNumber = Math.min(20, Math.max(1, pageSize));
+  const pagedArticles = rawArticles.slice((page - 1) * pageSizeNumber, page * pageSizeNumber);
+  const translatedArticles = await translateArticles(pagedArticles);
+
+  const result = {
+    articles: translatedArticles,
+    page,
+    pageSize: pageSizeNumber,
+    count: translatedArticles.length,
+    totalArticles: rawArticles.length,
+    fetchedAt: new Date().toISOString(),
+    provider: 'Currents News API',
+    languages: selectedLanguage === 'all' ? DEFAULT_LANGUAGES : [selectedLanguage],
+    translation: process.env.DEEPL_API_KEY
+      ? 'English via DeepL API Free (optional key configured)'
+      : 'English via MyMemory free tier (set DEEPL_API_KEY for higher quality/volume)',
+  };
+
+  newsCache.set(key, { at: Date.now(), value: result });
+  return result;
+}

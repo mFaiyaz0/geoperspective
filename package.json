@@ -1,0 +1,20 @@
+{
+  "name": "geoperspective",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GeoPerspective — an 8-layer geopolitical intelligence and peace solution platform.",
+  "scripts": {
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
+    "dev": "concurrently -k -n API,WEB -c cyan,green \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "seed": "npm --prefix server run seed",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server start",
+    "smoke": "node server/scripts/smoke.mjs",
+    "check": "node server/scripts/smoke.mjs",
+    "browser:smoke": "node scripts/browser-smoke.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "playwright-core": "^1.66.1"
+  }
+}

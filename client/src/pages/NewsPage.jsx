@@ -1,0 +1,227 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Clock3, ExternalLink, Globe2, Newspaper, RefreshCw, Search } from 'lucide-react';
+import api from '../services/api.js';
+import { EmptyState, ErrorPanel, LoadingBlock, PageHeader, formatDate } from '../components/ui/Primitives.jsx';
+
+const CATEGORIES = [
+  'general', 'world', 'technology', 'business', 'science', 'health', 'sports',
+  'entertainment', 'politics', 'finance', 'environment', 'programming', 'lifestyle',
+  'travel', 'culture', 'education', 'security', 'energy',
+];
+
+const LANGUAGES = [
+  { code: '', label: 'All languages' },
+  { code: 'en', label: 'English' },
+  { code: 'es', label: 'Spanish' },
+  { code: 'fr', label: 'French' },
+  { code: 'de', label: 'German' },
+  { code: 'it', label: 'Italian' },
+  { code: 'pt', label: 'Portuguese' },
+  { code: 'ru', label: 'Russian' },
+  { code: 'zh', label: 'Chinese' },
+  { code: 'ja', label: 'Japanese' },
+  { code: 'ar', label: 'Arabic' },
+  { code: 'hi', label: 'Hindi' },
+  { code: 'tr', label: 'Turkish' },
+];
+
+function NewsImage({ src, alt }) {
+  const [failed, setFailed] = useState(false);
+  if (!src || failed) {
+    return (
+      <div className="flex h-full w-full items-center justify-center bg-raised">
+        <Newspaper size={28} className="text-faint" />
+      </div>
+    );
+  }
+  return (
+    <img
+      src={src}
+      alt={alt}
+      loading="lazy"
+      onError={() => setFailed(true)}
+      className="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.03]"
+    />
+  );
+}
+
+export default function NewsPage() {
+  const [articles, setArticles] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [query, setQuery] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
+  const [category, setCategory] = useState('general');
+  const [language, setLanguage] = useState('');
+  const [country, setCountry] = useState('');
+  const [imagesOnly, setImagesOnly] = useState(false);
+  const [lastFetched, setLastFetched] = useState(null);
+  const [autoRefresh, setAutoRefresh] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedQuery(query.trim()), 450);
+    return () => clearTimeout(timer);
+  }, [query]);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const result = await api.getNews({
+        q: debouncedQuery || undefined,
+        category: category || undefined,
+        language,
+        country: country.trim() || undefined,
+        pageSize: 20,
+        imagesOnly,
+      });
+      setArticles(result.articles || []);
+      setLastFetched(result.fetchedAt);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [debouncedQuery, category, language, country, imagesOnly]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  useEffect(() => {
+    if (!autoRefresh) return undefined;
+    const interval = setInterval(load, 10 * 60 * 1000);
+    return () => clearInterval(interval);
+  }, [autoRefresh, load]);
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Live news desk · Currents News API"
+        title="Real-time headlines from the open web."
+        subtitle="Fresh articles, images, sources and timestamps from 150,000+ publishers. Articles may arrive in any language and are translated to English on the server. The API key stays on the GeoPerspective server; this page only calls /api/news. Free tier: 250 requests/day, 20 articles/request."
+        actions={
+          <>
+            <button type="button" onClick={load} disabled={loading} className="btn">
+              <RefreshCw size={13} className={loading ? 'animate-spin' : ''} /> Refresh
+            </button>
+            <label className="flex items-center gap-2 rounded border border-line bg-surface px-3 py-2 font-mono text-[9.5px] uppercase tracking-[0.08em] text-muted">
+              <input type="checkbox" checked={autoRefresh} onChange={(event) => setAutoRefresh(event.target.checked)} className="h-3.5 w-3.5 accent-amber" />
+              Auto 10m
+            </label>
+          </>
+        }
+      />
+
+      {error && <ErrorPanel message={error} onRetry={load} title="News signal interrupted" />}
+
+      <section className="panel p-4">
+        <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_180px_150px_120px_auto]">
+          <div className="relative">
+            <Search size={13} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search headlines, topics, companies…"
+              className="input !pl-8"
+              aria-label="Search live news"
+            />
+          </div>
+          <select value={category} onChange={(event) => setCategory(event.target.value)} className="select" aria-label="Filter by category">
+            {CATEGORIES.map((item) => (
+              <option key={item} value={item}>{item}</option>
+            ))}
+          </select>
+          <select value={language} onChange={(event) => setLanguage(event.target.value)} className="select" aria-label="Filter by language">
+            {LANGUAGES.map((item) => (
+              <option key={item.code} value={item.code}>{item.label}</option>
+            ))}
+          </select>
+          <input
+            value={country}
+            onChange={(event) => setCountry(event.target.value.toUpperCase().slice(0, 2))}
+            placeholder="CC"
+            className="input text-center uppercase"
+            aria-label="Filter by two-letter country code"
+            maxLength={2}
+          />
+          <label className="flex items-center justify-center gap-2 rounded border border-line bg-paper px-3 py-2 font-mono text-[9.5px] uppercase tracking-[0.08em] text-muted">
+            <input type="checkbox" checked={imagesOnly} onChange={(event) => setImagesOnly(event.target.checked)} className="h-3.5 w-3.5 accent-amber" />
+            Images only
+          </label>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[9.5px] uppercase tracking-[0.08em] text-faint">
+          <span className="flex items-center gap-1.5">
+            <Globe2 size={11} /> {articles.length} articles loaded
+            {lastFetched && <span>· updated {formatDate(lastFetched, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Clock3 size={11} /> Server cache: 5 minutes
+          </span>
+        </div>
+      </section>
+
+      {loading && !articles.length ? (
+        <LoadingBlock label="Pulling live headlines and images…" rows={6} />
+      ) : articles.length === 0 ? (
+        <EmptyState
+          title="No headlines match those filters"
+          body="Try a broader category, another language, or clear the search. The Currents free tier returns the most recent 7–30 days depending on the endpoint."
+          action={<button type="button" onClick={load} className="btn btn-sm">Retry request</button>}
+        />
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+          {articles.map((article) => (
+            <article key={article.id || article.url} className="group overflow-hidden border border-ink/25 bg-surface transition-colors hover:border-accent">
+              <div className="aspect-[16/9] overflow-hidden border-b border-ink/20 bg-raised">
+                <NewsImage src={article.image} alt={article.title} />
+              </div>
+              <div className="space-y-3 p-4">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[9px] uppercase tracking-[0.08em] text-faint">
+                  <span className="truncate font-bold text-accent">{article.source}</span>
+                  <span>·</span>
+                  <span>{formatDate(article.publishedAt, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+                  {article.translated && (
+                    <>
+                      <span>·</span>
+                      <span className="text-emerald">Translated from {article.language}</span>
+                    </>
+                  )}
+                  {!article.translated && article.language && article.language !== 'en' && (
+                    <>
+                      <span>·</span>
+                      <span>{article.language}</span>
+                    </>
+                  )}
+                </div>
+                <h2 className="font-display text-[19px] font-bold leading-[1.25] text-ink">
+                  <a href={article.url} target="_blank" rel="noreferrer noopener" className="transition-colors hover:text-accent">
+                    {article.title}
+                  </a>
+                </h2>
+                {article.description && (
+                  <p className="line-clamp-3 text-[12.5px] leading-relaxed text-muted">{article.description}</p>
+                )}
+                {article.categories?.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {article.categories.slice(0, 4).map((cat) => (
+                      <span key={cat} className="chip chip-sand">{cat}</span>
+                    ))}
+                  </div>
+                )}
+                <a
+                  href={article.url}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="inline-flex items-center gap-1.5 font-sans text-[10px] font-bold uppercase tracking-[0.1em] text-accent hover:underline"
+                >
+                  Read original <ExternalLink size={11} />
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
