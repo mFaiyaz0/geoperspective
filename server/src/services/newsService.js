@@ -293,3 +293,74 @@ export async function getNews({ language, country, category, keywords, page = 1,
   newsCache.set(key, { at: Date.now(), value: result });
   return result;
 }
+
+export async function getArticle(rawUrl) {
+  let url;
+  try { url = new URL(rawUrl); } catch { throw Object.assign(new Error('Invalid article URL.'), { status: 400 }); }
+  if (!/^https?:$/.test(url.protocol)) throw Object.assign(new Error('Only http(s) URLs are allowed.'), { status: 400 });
+
+  const key = cacheKey({ article: rawUrl });
+  const cached = newsCache.get(key);
+  if (cached && Date.now() - cached.at < CACHE_TTL_MS) return cached.value;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  let html = '';
+  try {
+    const response = await fetch(url.toString(), {
+      headers: { 'User-Agent': 'GeoPerspective/1.0', Accept: 'text/html,application/xhtml+xml' },
+      signal: controller.signal,
+    });
+    if (!response.ok) throw new Error(`Source returned ${response.status}`);
+    html = await response.text();
+  } catch (error) {
+    throw Object.assign(new Error(`Could not fetch article: ${error.message}`), { status: 502 });
+  } finally {
+    clearTimeout(timer);
+  }
+
+  const meta = (name) => {
+    const a = html.match(new RegExp(`<meta[^>]+(?:name|property)=["']${name}["'][^>]*content=["']([^"']*)["']`, 'i'));
+    if (a) return a[1];
+    const b = html.match(new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]*(?:name|property)=["']${name}["']`, 'i'));
+    return b ? b[1] : null;
+  };
+
+  const title = meta('og:title') || (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim() || url.hostname);
+  const description = meta('description') || meta('og:description') || '';
+  const image = meta('og:image') || null;
+  const publishedAt = meta('article:published_time') || meta('datePublished') || null;
+
+  // Strip scripts/styles/nav/header/footer, then tags.
+  let text = html
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<nav[\s\S]*?<\/nav>/gi, ' ')
+    .replace(/<header[\s\S]*?<\/header>/gi, ' ')
+    .replace(/<footer[\s\S]*?<\/footer>/gi, ' ')
+    .replace(/<aside[\s\S]*?<\/aside>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (text.length > 12000) text = text.slice(0, 12000) + '…';
+
+  const result = {
+    url: url.toString(),
+    title,
+    description,
+    image,
+    publishedAt,
+    source: url.hostname.replace(/^www\./, ''),
+    content: text,
+    fetchedAt: new Date().toISOString(),
+  };
+
+  newsCache.set(key, { at: Date.now(), value: result });
+  return result;
+}

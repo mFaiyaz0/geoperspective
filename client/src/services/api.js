@@ -34,6 +34,7 @@ const api = {
   deletePersona: (id) => client.delete(`/personas/${id}`),
   getGovernance: () => client.get('/governance/sources'),
   getNews: (params) => client.get('/news', { params }),
+  getNewsArticle: (url) => client.get('/news/article', { params: { url } }),
 };
 
 export default api;

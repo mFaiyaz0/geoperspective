@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Clock3, ExternalLink, Globe2, Newspaper, RefreshCw, Search } from 'lucide-react';
 import api from '../services/api.js';
 import { EmptyState, ErrorPanel, LoadingBlock, PageHeader, formatDate } from '../components/ui/Primitives.jsx';
@@ -49,8 +50,9 @@ export default function NewsPage() {
   const [articles, setArticles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [query, setQuery] = useState('');
-  const [debouncedQuery, setDebouncedQuery] = useState('');
+  const [searchParams] = useSearchParams();
+  const [query, setQuery] = useState(searchParams.get('q') || '');
+  const [debouncedQuery, setDebouncedQuery] = useState(searchParams.get('q') || '');
   const [category, setCategory] = useState('general');
   const [language, setLanguage] = useState('');
   const [country, setCountry] = useState('');
@@ -62,6 +64,12 @@ export default function NewsPage() {
     const timer = setTimeout(() => setDebouncedQuery(query.trim()), 450);
     return () => clearTimeout(timer);
   }, [query]);
+
+  useEffect(() => {
+    const q = searchParams.get('q') || '';
+    setQuery(q);
+    setDebouncedQuery(q);
+  }, [searchParams]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -195,9 +203,9 @@ export default function NewsPage() {
                   )}
                 </div>
                 <h2 className="font-display text-[19px] font-bold leading-[1.25] text-ink">
-                  <a href={article.url} target="_blank" rel="noreferrer noopener" className="transition-colors hover:text-accent">
+                  <Link to={`/news/read?url=${encodeURIComponent(article.url)}`} className="transition-colors hover:text-accent">
                     {article.title}
-                  </a>
+                  </Link>
                 </h2>
                 {article.description && (
                   <p className="line-clamp-3 text-[12.5px] leading-relaxed text-muted">{article.description}</p>
@@ -209,14 +217,12 @@ export default function NewsPage() {
                     ))}
                   </div>
                 )}
-                <a
-                  href={article.url}
-                  target="_blank"
-                  rel="noreferrer noopener"
+                <Link
+                  to={`/news/read?url=${encodeURIComponent(article.url)}`}
                   className="inline-flex items-center gap-1.5 font-sans text-[10px] font-bold uppercase tracking-[0.1em] text-accent hover:underline"
                 >
-                  Read original <ExternalLink size={11} />
-                </a>
+                  Read here <ExternalLink size={11} />
+                </Link>
               </div>
             </article>
           ))}

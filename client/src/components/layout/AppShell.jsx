@@ -43,7 +43,7 @@ function TopSearch() {
   const submit = (event) => {
     event.preventDefault();
     const term = q.trim();
-    navigate(term ? `/?q=${encodeURIComponent(term)}` : '/');
+    navigate(term ? `/news?q=${encodeURIComponent(term)}` : '/news');
   };
   return (
     <form onSubmit={submit} className="mx-auto flex w-full max-w-[640px] items-center gap-2">

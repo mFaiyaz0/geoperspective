@@ -1,4 +1,4 @@
-import { getNews } from '../services/newsService.js';
+import { getNews, getArticle } from '../services/newsService.js';
 
 export async function getNewsController(req, res, next) {
   try {
@@ -11,6 +11,15 @@ export async function getNewsController(req, res, next) {
       pageSize: Number(req.query.pageSize) || 20,
       imagesOnly: req.query.imagesOnly === 'true',
     });
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getNewsArticleController(req, res, next) {
+  try {
+    const result = await getArticle(req.query.url);
     res.json(result);
   } catch (error) {
     next(error);
