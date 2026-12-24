@@ -1,11 +1,11 @@
 /**
- * Design system modelled on The Wire (thewire.in).
+ * Design system modelled on The Wire (thewire.in), dark theme only.
  *
- * White paper, ink-black text, one red accent, cream highlights and
+ * Dark paper, warm off-white text, one red accent, cream highlights and
  * sharp square edges. Besley carries headlines, Source Sans 3 carries
  * labels and UI, PT Serif carries the long-form article text.
  *
- * Colors are CSS variables so both themes stay in sync.
+ * Colors are CSS variables on :root.
  */
 
 @tailwind base;
@@ -13,25 +13,7 @@
 @tailwind utilities;
 
 :root {
-  /* Light theme: white paper, ink black. */
-  --paper: 255 255 255;
-  --surface: 255 255 255;
-  --raised: 242 238 227;
-  --cream: 236 226 200;
-  --line: 228 228 228;
-  --ink: 28 29 26;
-  --muted: 70 70 70;
-  --faint: 130 124 118;
-
-  /* Brand red: #cd2529. */
-  --accent: 205 37 41;
-  --accent-ink: 255 255 255;
-  --accent-soft: 251 234 233;
-
-  color-scheme: light;
-}
-
-html[data-theme='dark'] {
+  /* Dark theme only: dark paper, warm off-white text. */
   --paper: 28 29 26;
   --surface: 36 37 32;
   --raised: 50 49 42;

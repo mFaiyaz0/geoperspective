@@ -38,7 +38,7 @@ function activeSection(pathname) {
 }
 
 function Masthead() {
-  const { toggleTheme, theme, currentPersona, personalizationEnabled } = useApp();
+  const { currentPersona, personalizationEnabled } = useApp();
   const { pathname } = useLocation();
   const active = activeSection(pathname);
   const today = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
@@ -55,14 +55,6 @@ function Masthead() {
             <span className="hidden font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-paper/70 sm:inline">
               {today}
             </span>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="border border-paper/40 px-2 py-0.5 font-sans text-[9.5px] font-semibold uppercase tracking-[0.12em] text-paper/90 transition-colors hover:border-paper hover:bg-paper hover:text-ink"
-              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-            >
-              {theme === 'dark' ? 'Light' : 'Dark'}
-            </button>
           </div>
         </div>
       </div>

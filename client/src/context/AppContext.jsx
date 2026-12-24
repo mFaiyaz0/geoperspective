@@ -38,7 +38,6 @@ const writeStored = (key, value) => {
 };
 
 export function AppProvider({ children }) {
-  const [theme, setTheme] = useState(() => readStored('gp-theme') || 'light');
   const [personas, setPersonas] = useState([]);
   const [personasLoading, setPersonasLoading] = useState(true);
   const [personasError, setPersonasError] = useState(null);
@@ -53,13 +52,6 @@ export function AppProvider({ children }) {
   const [refreshNonce, setRefreshNonce] = useState(0);
   const saveTimer = useRef(null);
   const savedStateTimer = useRef(null);
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    writeStored('gp-theme', theme);
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'light' ? '#FFFFFF' : '#1C1D1A');
-  }, [theme]);
 
   const currentPersona = useMemo(
     () => personas.find((persona) => persona.id === currentPersonaId) || null,
@@ -227,12 +219,8 @@ export function AppProvider({ children }) {
   }, [currentPersonaId, weights, personalizationEnabled, refreshNonce]);
 
   const refreshEvents = useCallback(() => setRefreshNonce((n) => n + 1), []);
-  const toggleTheme = useCallback(() => setTheme((t) => (t === 'dark' ? 'light' : 'dark')), []);
-
   const value = useMemo(
     () => ({
-      theme,
-      toggleTheme,
       personas,
       personasLoading,
       personasError,
@@ -257,7 +245,7 @@ export function AppProvider({ children }) {
       resetDataVector,
     }),
     [
-      theme, toggleTheme, personas, personasLoading, personasError, loadPersonas, currentPersona, currentPersonaId,
+      personas, personasLoading, personasError, loadPersonas, currentPersona, currentPersonaId,
       selectPersona, weights, setWeight, resetWeights, savingState, personalizationEnabled, setPersonalizationEnabled,
       events, eventMeta, eventsLoading, eventsError, refreshEvents, createPersona, deletePersona, toggleSavedScenario, resetDataVector,
     ]
