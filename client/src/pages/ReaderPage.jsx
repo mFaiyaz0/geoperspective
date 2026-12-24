@@ -6,6 +6,7 @@ import api from '../services/api.js';
 import { useApp } from '../context/AppContext.jsx';
 import { DEPTHS } from '../utils/constants.js';
 import { CitationDrawer, EmptyState, ErrorPanel, InlineText, LoadingBlock, PageHeader, SourceTypeChip, formatDate } from '../components/ui/Primitives.jsx';
+import ArticleReader from '../components/article/ArticleReader.jsx';
 
 function layerText(layer) {
   if (!layer) return '';
@@ -19,7 +20,7 @@ function layerText(layer) {
   ].join(' ');
 }
 
-export default function ReaderPage() {
+function EventReaderPage() {
   const { slug } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -425,4 +426,11 @@ export default function ReaderPage() {
       </AnimatePresence>
     </div>
   );
+}
+
+export default function ReaderPage() {
+  const [searchParams] = useSearchParams();
+  const articleUrl = searchParams.get('article');
+  if (articleUrl) return <ArticleReader url={articleUrl} />;
+  return <EventReaderPage />;
 }

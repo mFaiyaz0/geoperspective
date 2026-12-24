@@ -176,7 +176,7 @@ export default function NewsArticlePage() {
           {STORY_TOOLS.map(({ to, label, blurb, icon: Icon }) => (
             <Link
               key={to}
-              to={to}
+              to={`${to}?article=${encodeURIComponent(url)}`}
               className="group flex flex-col gap-1.5 bg-surface px-4 py-4 transition-colors hover:bg-raised"
             >
               <span className="flex items-center gap-1.5 font-sans text-[11px] font-bold uppercase tracking-[0.1em] text-accent">

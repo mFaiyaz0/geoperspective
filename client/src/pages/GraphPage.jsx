@@ -6,6 +6,7 @@ import api from '../services/api.js';
 import { useApp } from '../context/AppContext.jsx';
 import { EDGE_STYLE, NODE_META } from '../utils/constants.js';
 import { EmptyState, ErrorPanel, LoadingBlock, PageHeader, ScoreBar } from '../components/ui/Primitives.jsx';
+import ArticleGraph from '../components/article/ArticleGraph.jsx';
 
 const VIEW_W = 1000;
 const VIEW_H = 680;
@@ -13,7 +14,7 @@ const VIEW_H = 680;
 const truncate = (text, max = 28) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
 const radiusFor = (node) => (node.type === 'event' ? 23 : node.type === 'stakeholder' ? 17 : node.type === 'intervention' ? 15 : node.type === 'outcome' ? 14 : node.type === 'historical' ? 13 : 12);
 
-export default function GraphPage() {
+function EventGraphPage() {
   const { events, eventsLoading, eventsError, refreshEvents } = useApp();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -534,4 +535,11 @@ export default function GraphPage() {
       )}
     </div>
   );
+}
+
+export default function GraphPage() {
+  const [searchParams] = useSearchParams();
+  const articleUrl = searchParams.get('article');
+  if (articleUrl) return <ArticleGraph url={articleUrl} />;
+  return <EventGraphPage />;
 }

@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, BookOpenText, Bot, CornerDownLeft, ExternalLink, FileSearch, MessageSquareText, Network, Send, ShieldCheck, Sparkles, UserRound } from 'lucide-react';
 import api from '../services/api.js';
 import { CitationDrawer, ErrorPanel, InlineText, PageHeader, ScoreBar, SourceTypeChip } from '../components/ui/Primitives.jsx';
 import { NODE_META } from '../utils/constants.js';
+import ArticleAsk from '../components/article/ArticleAsk.jsx';
 
 const STARTERS = [
   'How do India and China frame the border disengagement?',
@@ -19,7 +20,7 @@ const LOADING_STEPS = ['Matching question to event clusters', 'Retrieving ground
 let messageId = 0;
 const nextId = () => `msg-${++messageId}`;
 
-export default function QAPage() {
+function ArchiveQAPage() {
   const [messages, setMessages] = useState([
     {
       id: nextId(),
@@ -345,4 +346,11 @@ export default function QAPage() {
       </AnimatePresence>
     </div>
   );
+}
+
+export default function QAPage() {
+  const [searchParams] = useSearchParams();
+  const articleUrl = searchParams.get('article');
+  if (articleUrl) return <ArticleAsk url={articleUrl} />;
+  return <ArchiveQAPage />;
 }

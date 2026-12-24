@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, ResponsiveContainer, Tooltip,
@@ -10,6 +10,7 @@ import {
 import api from '../services/api.js';
 import { useApp } from '../context/AppContext.jsx';
 import { EmptyState, ErrorPanel, LoadingBlock, PageHeader, ScoreBar, formatTime } from '../components/ui/Primitives.jsx';
+import ArticleScenarios from '../components/article/ArticleScenarios.jsx';
 
 const SHORT_CRITERIA = {
   'Diplomatic Feasibility': 'Diplomatic',
@@ -34,7 +35,7 @@ function defaultsFor(scenario) {
   return Object.fromEntries((scenario?.parameters || []).map((p) => [p.key, p.defaultValue]));
 }
 
-export default function ScenarioPage() {
+function EventScenarioPage() {
   const { eventId } = useParams();
   const navigate = useNavigate();
   const { events, eventsLoading, eventsError, refreshEvents, currentPersona, toggleSavedScenario } = useApp();
@@ -495,4 +496,11 @@ export default function ScenarioPage() {
       )}
     </div>
   );
+}
+
+export default function ScenarioPage() {
+  const [searchParams] = useSearchParams();
+  const articleUrl = searchParams.get('article');
+  if (articleUrl) return <ArticleScenarios url={articleUrl} />;
+  return <EventScenarioPage />;
 }

@@ -6,8 +6,9 @@ import api from '../services/api.js';
 import { useApp } from '../context/AppContext.jsx';
 import { CitationDrawer, EmptyState, ErrorPanel, LoadingBlock, PageHeader, SourceTypeChip, formatDate } from '../components/ui/Primitives.jsx';
 import { SOURCE_TYPE_LEGEND } from '../utils/constants.js';
+import ArticlePerspectives from '../components/article/ArticlePerspectives.jsx';
 
-export default function PerspectivesPage() {
+function EventPerspectivesPage() {
   const { slug } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -232,4 +233,11 @@ export default function PerspectivesPage() {
       </AnimatePresence>
     </div>
   );
+}
+
+export default function PerspectivesPage() {
+  const [searchParams] = useSearchParams();
+  const articleUrl = searchParams.get('article');
+  if (articleUrl) return <ArticlePerspectives url={articleUrl} />;
+  return <EventPerspectivesPage />;
 }
