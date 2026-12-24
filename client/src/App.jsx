@@ -11,6 +11,7 @@ import QAPage from './pages/QAPage.jsx';
 import GovernancePage from './pages/GovernancePage.jsx';
 import NewsPage from './pages/NewsPage.jsx';
 import NewsArticlePage from './pages/NewsArticlePage.jsx';
+import MangaNewsPage from './pages/MangaNewsPage.jsx';
 
 function NotFoundPage() {
   return (
@@ -41,6 +42,7 @@ export default function App() {
           <Route path="governance" element={<GovernancePage />} />
           <Route path="news" element={<NewsPage />} />
           <Route path="news/read" element={<NewsArticlePage />} />
+        <Route path="manga" element={<MangaNewsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
