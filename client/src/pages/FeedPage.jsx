@@ -149,7 +149,11 @@ export default function FeedPage() {
   const visibleEvents = useMemo(() => {
     if (!searchQ) return events;
     const term = searchQ.toLowerCase();
-    return events.filter((e) => [e.title, e.subtitle, e.clusterId, (e.regionTags || []).join(' ')].join(' ').toLowerCase().includes(term));
+    return events.filter((e) => [
+      e.title, e.subtitle, e.clusterId, (e.regionTags || []).join(' '),
+      e.emergingTrend?.label, e.imageCredit,
+      e.layers?.brief?.title, e.layers?.intermediate?.title, e.layers?.extended?.title,
+    ].join(' ').toLowerCase().includes(term));
   }, [events, searchQ]);
 
   return (
