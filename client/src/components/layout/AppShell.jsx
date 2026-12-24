@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Link, Outlet, useLocation } from 'react-router-dom';
+import { NavLink, Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   BookOpenText, Columns3, FlaskConical, LayoutList, Menu, MessageSquareText, Newspaper, Search, ShieldCheck, Waypoints, X,
@@ -37,6 +37,33 @@ function activeSection(pathname) {
   return match ? match.to : '/';
 }
 
+function TopSearch({ compact = false }) {
+  const navigate = useNavigate();
+  const [q, setQ] = useState('');
+  const submit = (event) => {
+    event.preventDefault();
+    const term = q.trim();
+    navigate(term ? `/news?q=${encodeURIComponent(term)}` : '/news');
+  };
+  return (
+    <form onSubmit={submit} className={`flex items-center gap-2 ${compact ? 'w-full' : 'mx-auto w-full max-w-[420px]'}`}>
+      <div className="relative flex-1">
+        <Search size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-faint" />
+        <input
+          value={q}
+          onChange={(event) => setQ(event.target.value)}
+          placeholder="Search any news…"
+          className="input !h-8 !pl-8 !text-[12px]"
+          aria-label="Search news"
+        />
+      </div>
+      <button type="submit" className="btn btn-sm" aria-label="Search news">
+        <Search size={12} />
+      </button>
+    </form>
+  );
+}
+
 function Masthead() {
   const { currentPersona, personalizationEnabled } = useApp();
   const { pathname } = useLocation();
@@ -47,10 +74,13 @@ function Masthead() {
     <header className="border-b-2 border-ink bg-paper">
       {/* Utility strip: ink bar, tiny uppercase links, the way The Wire opens. */}
       <div className="bg-ink text-paper">
-        <div className="mx-auto flex w-full max-w-[1240px] items-center justify-between gap-3 px-4 py-1.5 sm:px-6">
-          <p className="truncate font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-paper/80">
+        <div className="mx-auto flex w-full max-w-[1240px] items-center gap-3 px-4 py-1.5 sm:px-6">
+          <p className="hidden truncate font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-paper/80 md:block">
             Independent · Reader-funded intelligence desk
           </p>
+          <div className="min-w-0 flex-1">
+            <TopSearch compact />
+          </div>
           <div className="flex shrink-0 items-center gap-3">
             <span className="hidden font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-paper/70 sm:inline">
               {today}
@@ -108,15 +138,15 @@ function Masthead() {
   );
 }
 
-function MobileBar({ onOpen, onSearch }) {
+function MobileBar({ onOpen }) {
   return (
-    <div className="flex h-[52px] items-center justify-between border-b border-ink/20 bg-surface px-4 lg:hidden">
+    <div className="flex h-[52px] items-center gap-2 border-b border-ink/20 bg-surface px-4 lg:hidden">
       <Wordmark />
-      <div className="flex items-center gap-1">
-        <button type="button" onClick={onSearch} className="btn btn-ghost btn-sm" aria-label="Open command palette"><Search size={16} /></button>
-        <button type="button" onClick={onOpen} className="btn btn-ghost btn-sm" aria-label="Open navigation"><Menu size={18} /></button>
-        <span className="sr-only">Menu</span>
+      <div className="min-w-0 flex-1">
+        <TopSearch compact />
       </div>
+      <button type="button" onClick={onOpen} className="btn btn-ghost btn-sm" aria-label="Open navigation"><Menu size={18} /></button>
+      <span className="sr-only">Menu</span>
     </div>
   );
 }
@@ -147,7 +177,7 @@ export default function AppShell() {
   return (
     <div className="min-h-screen bg-paper">
       <Masthead />
-      <MobileBar onOpen={() => setMobileOpen(true)} onSearch={() => setPaletteOpen(true)} />
+      <MobileBar onOpen={() => setMobileOpen(true)} />
       <Ticker />
 
       <AnimatePresence>
