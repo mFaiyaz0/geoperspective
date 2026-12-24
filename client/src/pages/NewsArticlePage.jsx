@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, BookOpenText, Check, Clock3, ExternalLink, Globe2, Newspaper, RefreshCw } from 'lucide-react';
+import { ArrowLeft, BookOpenText, Check, Clock3, Columns3, ExternalLink, FlaskConical, Globe2, MessageSquareText, Newspaper, RefreshCw, Waypoints } from 'lucide-react';
 import api from '../services/api.js';
 import { EmptyState, ErrorPanel, LoadingBlock, PageHeader, formatDate } from '../components/ui/Primitives.jsx';
 
@@ -9,6 +9,14 @@ const DEPTHS = [
   { key: 'brief', layer: 'Layer 1', label: 'Brief', minutes: 5, blurb: 'Core facts and the immediate takeaway.' },
   { key: 'intermediate', layer: 'Layer 2', label: 'Explanatory', minutes: 10, blurb: 'Background, stakeholders and implications.' },
   { key: 'extended', layer: 'Layer 3', label: 'Extended', minutes: 20, blurb: 'Full text and deeper analysis.' },
+];
+
+const STORY_TOOLS = [
+  { to: '/perspectives', label: 'Perspectives', blurb: 'Compare how different countries frame this story.', icon: Columns3 },
+  { to: '/reader', label: 'Reader', blurb: 'Read the story in progressive depth layers.', icon: BookOpenText },
+  { to: '/graph', label: 'Peace Graph', blurb: 'Explore actors, precedents and possible outcomes.', icon: Waypoints },
+  { to: '/scenarios', label: 'Scenarios', blurb: 'Test alternative paths and their consequences.', icon: FlaskConical },
+  { to: '/ask', label: 'Ask the Archive', blurb: 'Ask questions about the evidence base.', icon: MessageSquareText },
 ];
 
 function ArticleImage({ src, alt }) {
@@ -156,6 +164,27 @@ export default function NewsArticlePage() {
               </button>
             );
           })}
+        </div>
+      </section>
+
+      <section className="panel overflow-hidden" aria-label="Story tools">
+        <div className="border-b border-line px-5 py-3">
+          <p className="eyebrow">Explore this news</p>
+          <h3 className="mt-0.5 font-serif text-[19px] font-semibold">Go deeper with analysis tools</h3>
+        </div>
+        <div className="grid grid-cols-1 gap-px bg-line sm:grid-cols-2 xl:grid-cols-5">
+          {STORY_TOOLS.map(({ to, label, blurb, icon: Icon }) => (
+            <Link
+              key={to}
+              to={to}
+              className="group flex flex-col gap-1.5 bg-surface px-4 py-4 transition-colors hover:bg-raised"
+            >
+              <span className="flex items-center gap-1.5 font-sans text-[11px] font-bold uppercase tracking-[0.1em] text-accent">
+                <Icon size={13} className="opacity-80" /> {label}
+              </span>
+              <span className="text-[11.5px] leading-snug text-muted">{blurb}</span>
+            </Link>
+          ))}
         </div>
       </section>
 

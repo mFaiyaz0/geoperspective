@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  BookOpenText, Columns3, FlaskConical, LayoutList, Menu, MessageSquareText, Newspaper, Search, ShieldCheck, Waypoints, X,
+  LayoutList, Menu, Newspaper, Search, ShieldCheck, X,
 } from 'lucide-react';
 import CommandPalette from './CommandPalette.jsx';
 import Ticker from './Ticker.jsx';
@@ -11,11 +11,6 @@ import { useApp } from '../../context/AppContext.jsx';
 const TOPICS = [
   { to: '/', label: 'News Feed', icon: LayoutList, end: true },
   { to: '/news', label: 'Live News', icon: Newspaper },
-  { to: '/perspectives', label: 'Perspectives', icon: Columns3 },
-  { to: '/reader', label: 'Reader', icon: BookOpenText },
-  { to: '/graph', label: 'Peace Graph', icon: Waypoints },
-  { to: '/scenarios', label: 'Scenarios', icon: FlaskConical },
-  { to: '/ask', label: 'Ask the Archive', icon: MessageSquareText },
   { to: '/governance', label: 'Governance', icon: ShieldCheck },
 ];
 
