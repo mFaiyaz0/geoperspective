@@ -269,6 +269,22 @@ export default function GovernancePage() {
                       <dd className="mt-1.5 flex flex-wrap gap-1.5">{vector.topics?.length ? vector.topics.map((topic) => <span key={topic} className="chip !normal-case">{topic}</span>) : <span className="text-[11.5px] text-faint">None recorded</span>}</dd>
                     </div>
                     <div>
+                      <dt className="mono-label">Interests</dt>
+                      <dd className="mt-1.5 flex flex-wrap gap-1.5">{vector.interests?.length ? vector.interests.map((item) => <span key={item} className="chip !normal-case">{item}</span>) : <span className="text-[11.5px] text-faint">None recorded</span>}</dd>
+                    </div>
+                    <div>
+                      <dt className="mono-label">News categories</dt>
+                      <dd className="mt-1.5 flex flex-wrap gap-1.5">{vector.newsCategories?.length ? vector.newsCategories.map((item) => <span key={item} className="chip !normal-case">{item}</span>) : <span className="text-[11.5px] text-faint">None recorded</span>}</dd>
+                    </div>
+                    <div>
+                      <dt className="mono-label">Content types</dt>
+                      <dd className="mt-1.5 flex flex-wrap gap-1.5">{vector.contentTypes?.length ? vector.contentTypes.map((item) => <span key={item} className="chip !normal-case">{item}</span>) : <span className="text-[11.5px] text-faint">None recorded</span>}</dd>
+                    </div>
+                    <div>
+                      <dt className="mono-label">Wants to see</dt>
+                      <dd className="mt-1.5 flex flex-wrap gap-1.5">{vector.wants?.length ? vector.wants.map((item) => <span key={item} className="chip !normal-case">{item}</span>) : <span className="text-[11.5px] text-faint">None recorded</span>}</dd>
+                    </div>
+                    <div>
                       <dt className="mono-label">Region affinities</dt>
                       <dd className="mt-1.5 flex flex-wrap gap-1.5">{vector.regions?.length ? vector.regions.map((region) => <span key={region} className="chip !normal-case">{region}</span>) : <span className="text-[11.5px] text-faint">None recorded</span>}</dd>
                     </div>

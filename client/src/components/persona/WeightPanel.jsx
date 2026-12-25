@@ -3,7 +3,7 @@ import { useApp, WEIGHT_META } from '../../context/AppContext.jsx';
 
 export default function WeightPanel({ onCreate }) {
   const {
-    currentPersona, currentPersonaId, selectPersona, weights, setWeight, resetWeights,
+    personas, currentPersona, currentPersonaId, selectPersona, weights, setWeight, resetWeights,
     savingState, personalizationEnabled, setPersonalizationEnabled, deletePersona,
   } = useApp();
 
@@ -37,7 +37,9 @@ export default function WeightPanel({ onCreate }) {
         <label htmlFor="persona-select" className="font-sans text-[9.5px] font-bold uppercase tracking-[0.12em] text-faint">Persona lens</label>
         <select id="persona-select" className="mt-1.5 w-full border border-ink/25 bg-paper px-3 py-2 text-[13px] text-ink focus:border-accent" value={currentPersonaId || ''} onChange={(event) => selectPersona(event.target.value)} disabled={!currentPersona}>
           {!currentPersona && <option value="">Loading…</option>}
-          {currentPersona && <option value={currentPersona.id}>{currentPersona.name}</option>}
+          {personas.map((persona) => (
+            <option key={persona.id} value={persona.id}>{persona.name}{persona.isPredefined ? '' : ' (custom)'}</option>
+          ))}
         </select>
         <p className="mt-2 font-sans text-[12px] leading-relaxed text-muted">{currentPersona?.description || 'Choose a lens to re-rank the feed.'}</p>
       </div>

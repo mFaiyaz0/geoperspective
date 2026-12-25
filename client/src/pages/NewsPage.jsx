@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Clock3, ExternalLink, Globe2, Newspaper, RefreshCw, Search } from 'lucide-react';
 import api from '../services/api.js';
+import { useApp } from '../context/AppContext.jsx';
+import PersonaCorner from '../components/persona/PersonaCorner.jsx';
 import { EmptyState, ErrorPanel, LoadingBlock, PageHeader, formatDate } from '../components/ui/Primitives.jsx';
 
 const CATEGORIES = [
@@ -47,6 +49,7 @@ function NewsImage({ src, alt }) {
 }
 
 export default function NewsPage() {
+  const { currentPersona, personalizationEnabled } = useApp();
   const [articles, setArticles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -54,6 +57,7 @@ export default function NewsPage() {
   const [query, setQuery] = useState(searchParams.get('q') || '');
   const [debouncedQuery, setDebouncedQuery] = useState(searchParams.get('q') || '');
   const [category, setCategory] = useState('general');
+  const [filtersTouched, setFiltersTouched] = useState(false);
   const [language, setLanguage] = useState('');
   const [country, setCountry] = useState('');
   const [imagesOnly, setImagesOnly] = useState(false);
@@ -82,15 +86,17 @@ export default function NewsPage() {
         country: country.trim() || undefined,
         pageSize: 20,
         imagesOnly,
+        personaId: personalizationEnabled && currentPersona ? currentPersona.id : undefined,
       });
-      setArticles(result.articles || []);
+      const incoming = result.articles || [];
+      setArticles(incoming);
       setLastFetched(result.fetchedAt);
     } catch (err) {
       setError(err.message);
     } finally {
       setLoading(false);
     }
-  }, [debouncedQuery, category, language, country, imagesOnly]);
+  }, [debouncedQuery, category, language, country, imagesOnly, personalizationEnabled, currentPersona?.id]);
 
   useEffect(() => {
     load();
@@ -101,6 +107,47 @@ export default function NewsPage() {
     const interval = setInterval(load, 10 * 60 * 1000);
     return () => clearInterval(interval);
   }, [autoRefresh, load]);
+
+  useEffect(() => {
+    if (filtersTouched || !personalizationEnabled || !currentPersona) return;
+    const cats = currentPersona.dataVector?.newsCategories || [];
+    if (cats.length) setCategory(cats[0]);
+  }, [currentPersona, personalizationEnabled, filtersTouched]);
+
+  const personaScore = (article) => {
+    if (!personalizationEnabled || !currentPersona) return 0;
+    const dv = currentPersona.dataVector || {};
+    const text = [article.title, article.description, (article.categories || []).join(' '), article.source]
+      .join(' ').toLowerCase();
+    let score = 0;
+    for (const topic of [...(dv.topics || []), ...(dv.interests || [])]) {
+      if (topic && text.includes(String(topic).toLowerCase())) score += 4;
+    }
+    for (const cat of dv.newsCategories || []) {
+      if ((article.categories || []).some((c) => String(c).toLowerCase() === String(cat).toLowerCase())) score += 3;
+    }
+    for (const want of dv.wants || []) {
+      for (const word of String(want).toLowerCase().split(/\s+/)) {
+        if (word.length > 3 && text.includes(word)) score += 1;
+      }
+    }
+    for (const region of dv.regions || []) {
+      if (region && text.includes(String(region).toLowerCase())) score += 1;
+    }
+    return score;
+  };
+
+  const rankedArticles = useMemo(() => {
+    if (!personalizationEnabled || !currentPersona || debouncedQuery) return articles;
+    return [...articles].sort((a, b) => personaScore(b) - personaScore(a) || new Date(b.publishedAt) - new Date(a.publishedAt));
+  }, [articles, personalizationEnabled, currentPersona, debouncedQuery]);
+
+  const topRecommended = useMemo(() => {
+    if (!personalizationEnabled || !currentPersona) return new Set();
+    const scored = articles.map((article, index) => ({ index, score: personaScore(article) }));
+    scored.sort((a, b) => b.score - a.score);
+    return new Set(scored.filter((item) => item.score > 0).slice(0, 3).map((item) => articles[item.index]?.url || articles[item.index]?.id));
+  }, [articles, personalizationEnabled, currentPersona]);
 
   return (
     <div className="space-y-6">
@@ -129,13 +176,13 @@ export default function NewsPage() {
             <Search size={13} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
             <input
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => { setQuery(event.target.value); setFiltersTouched(true); }}
               placeholder="Search headlines, topics, companies…"
               className="input !pl-8"
               aria-label="Search live news"
             />
           </div>
-          <select value={category} onChange={(event) => setCategory(event.target.value)} className="select" aria-label="Filter by category">
+          <select value={category} onChange={(event) => { setCategory(event.target.value); setFiltersTouched(true); }} className="select" aria-label="Filter by category">
             {CATEGORIES.map((item) => (
               <option key={item} value={item}>{item}</option>
             ))}
@@ -160,7 +207,8 @@ export default function NewsPage() {
         </div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[9.5px] uppercase tracking-[0.08em] text-faint">
           <span className="flex items-center gap-1.5">
-            <Globe2 size={11} /> {articles.length} articles loaded
+            <Globe2 size={11} /> {rankedArticles.length} articles loaded
+            {personalizationEnabled && currentPersona && <span>· ranked for {currentPersona.name}</span>}
             {lastFetched && <span>· updated {formatDate(lastFetched, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>}
           </span>
           <span className="flex items-center gap-1.5">
@@ -171,7 +219,7 @@ export default function NewsPage() {
 
       {loading && !articles.length ? (
         <LoadingBlock label="Pulling live headlines and images…" rows={6} />
-      ) : articles.length === 0 ? (
+      ) : rankedArticles.length === 0 ? (
         <EmptyState
           title="No headlines match those filters"
           body="Try a broader category, another language, or clear the search. The Currents free tier returns the most recent 7–30 days depending on the endpoint."
@@ -179,7 +227,7 @@ export default function NewsPage() {
         />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-          {articles.map((article) => (
+          {rankedArticles.map((article) => (
             <article key={article.id || article.url} className="group overflow-hidden border border-ink/25 bg-surface transition-colors hover:border-accent">
               <div className="aspect-[16/9] overflow-hidden border-b border-ink/20 bg-raised">
                 <NewsImage src={article.image} alt={article.title} />
@@ -210,6 +258,9 @@ export default function NewsPage() {
                 {article.description && (
                   <p className="line-clamp-3 text-[12.5px] leading-relaxed text-muted">{article.description}</p>
                 )}
+                {topRecommended.has(article.url || article.id) && (
+                  <span className="chip chip-amber !normal-case">Recommended for you</span>
+                )}
                 {article.categories?.length > 0 && (
                   <div className="flex flex-wrap gap-1.5">
                     {article.categories.slice(0, 4).map((cat) => (
@@ -231,6 +282,7 @@ export default function NewsPage() {
           ))}
         </div>
       )}
+      <PersonaCorner />
     </div>
   );
 }

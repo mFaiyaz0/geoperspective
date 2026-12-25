@@ -185,7 +185,7 @@ export function AppProvider({ children }) {
   const resetDataVector = useCallback(async () => {
     if (!currentPersona) return null;
     const res = await api.updatePersona(currentPersona.id, {
-      dataVector: { topics: [], regions: [], readingDepth: 'brief', preferredLanguages: [], interactionSignals: 0 },
+      dataVector: { topics: [], interests: [], regions: [], readingDepth: 'brief', preferredLanguages: [], interactionSignals: 0, newsCategories: [], contentTypes: [], wants: [] },
     });
     setPersonas((prev) => prev.map((p) => (p.id === res.persona.id ? res.persona : p)));
     return res.persona;

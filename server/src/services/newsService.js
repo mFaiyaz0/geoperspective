@@ -191,9 +191,64 @@ async function fetchCurrents(language, { country, category, imagesOnly } = {}) {
   }));
 }
 
-export async function getNews({ language, country, category, keywords, page = 1, pageSize = 20, imagesOnly = false } = {}) {
-  const selectedLanguage = !language || language === 'all' ? 'all' : language;
-  const params = { language: selectedLanguage, country, category, keywords, page, pageSize, imagesOnly };
+const LANGUAGE_CODE_BY_NAME = {
+  English: 'en', Spanish: 'es', French: 'fr', German: 'de', Italian: 'it',
+  Portuguese: 'pt', Russian: 'ru', Chinese: 'zh', Japanese: 'ja', Arabic: 'ar',
+  Hindi: 'hi', Turkish: 'tr',
+};
+const REGION_COUNTRY_CODE = {
+  India: 'IN', China: 'CN', US: 'US', Russia: 'RU', EU: '', Global: '',
+};
+
+function personaScore(article, persona) {
+  const dv = persona?.dataVector || {};
+  const text = [article.title, article.description, (article.categories || []).join(' '), article.source]
+    .join(' ').toLowerCase();
+  let score = 0;
+  const topics = [...(dv.topics || []), ...(dv.interests || [])];
+  for (const topic of topics) {
+    if (topic && text.includes(String(topic).toLowerCase())) score += 4;
+  }
+  for (const cat of dv.newsCategories || []) {
+    if ((article.categories || []).some((c) => String(c).toLowerCase() === String(cat).toLowerCase())) score += 3;
+  }
+  for (const want of dv.wants || []) {
+    for (const word of String(want).toLowerCase().split(/\s+/)) {
+      if (word.length > 3 && text.includes(word)) score += 1;
+    }
+  }
+  for (const region of dv.regions || []) {
+    if (region && text.includes(String(region).toLowerCase())) score += 1;
+  }
+  if (dv.preferredLanguages?.length && dv.preferredLanguages.some((lang) => String(article.language || '').toLowerCase().startsWith(String(LANGUAGE_CODE_BY_NAME[lang] || lang).toLowerCase().slice(0, 2)))) {
+    score += 2;
+  }
+  const published = new Date(article.publishedAt);
+  if (!Number.isNaN(published.getTime())) {
+    const ageHours = (Date.now() - published.getTime()) / 3600000;
+    score += Math.max(0, 5 - ageHours / 24);
+  }
+  return score;
+}
+
+export async function getNews({ language, country, category, keywords, page = 1, pageSize = 20, imagesOnly = false, persona = null } = {}) {
+  let resolvedLanguage = language;
+  let resolvedCountry = country;
+  let resolvedCategory = category;
+  if (persona?.dataVector) {
+    const dv = persona.dataVector;
+    if (!resolvedLanguage && Array.isArray(dv.preferredLanguages) && dv.preferredLanguages.length) {
+      resolvedLanguage = LANGUAGE_CODE_BY_NAME[dv.preferredLanguages[0]] || '';
+    }
+    if (!resolvedCountry && Array.isArray(dv.regions) && dv.regions.length === 1) {
+      resolvedCountry = REGION_COUNTRY_CODE[dv.regions[0]] || '';
+    }
+    if (!resolvedCategory && Array.isArray(dv.newsCategories) && dv.newsCategories.length) {
+      resolvedCategory = dv.newsCategories[0];
+    }
+  }
+  const selectedLanguage = !resolvedLanguage || resolvedLanguage === 'all' ? 'all' : resolvedLanguage;
+  const params = { language: selectedLanguage, country: resolvedCountry, category: resolvedCategory, keywords, page, pageSize, imagesOnly, personaId: persona?._id || persona?.id || null };
   const key = cacheKey(params);
   const cached = newsCache.get(key);
   if (cached && Date.now() - cached.at < CACHE_TTL_MS) {
@@ -207,8 +262,8 @@ export async function getNews({ language, country, category, keywords, page = 1,
     const url = new URL(`${BASE_URL}/search`);
     url.searchParams.set('keywords', keywords);
     if (selectedLanguage !== 'all') url.searchParams.set('language', selectedLanguage);
-    if (country) url.searchParams.set('country', country);
-    if (category) url.searchParams.set('category', category);
+    if (resolvedCountry) url.searchParams.set('country', resolvedCountry);
+    if (resolvedCategory) url.searchParams.set('category', resolvedCategory);
     if (imagesOnly) url.searchParams.set('has_image', 'true');
     url.searchParams.set('page_number', String(page));
     url.searchParams.set('page_size', String(Math.min(20, Math.max(1, pageSize))));
@@ -246,7 +301,7 @@ export async function getNews({ language, country, category, keywords, page = 1,
     }));
   } else if (selectedLanguage === 'all') {
     const languageSet = DEFAULT_LANGUAGES.length ? DEFAULT_LANGUAGES : ['en'];
-    const batches = await Promise.allSettled(languageSet.map((lang) => fetchCurrents(lang, { country, category, imagesOnly })));
+    const batches = await Promise.allSettled(languageSet.map((lang) => fetchCurrents(lang, { country: resolvedCountry, category: resolvedCategory, imagesOnly })));
     const seen = new Set();
     for (const batch of batches) {
       if (batch.status !== 'fulfilled') continue;
@@ -259,14 +314,17 @@ export async function getNews({ language, country, category, keywords, page = 1,
     }
     rawArticles.sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
   } else {
-    rawArticles = await fetchCurrents(selectedLanguage, { country, category, imagesOnly });
+    rawArticles = await fetchCurrents(selectedLanguage, { country: resolvedCountry, category: resolvedCategory, imagesOnly });
   }
 
   if (country) {
     // Currents country filtering is server-side only for latest-news; keep client-side safety net minimal.
   }
-  if (category) {
-    rawArticles = rawArticles.filter((article) => article.categories.includes(category));
+  if (resolvedCategory) {
+    rawArticles = rawArticles.filter((article) => article.categories.includes(resolvedCategory));
+  }
+  if (persona) {
+    rawArticles = [...rawArticles].sort((a, b) => personaScore(b, persona) - personaScore(a, persona) || new Date(b.publishedAt) - new Date(a.publishedAt));
   }
   if (imagesOnly) {
     rawArticles = rawArticles.filter((article) => article.image);
