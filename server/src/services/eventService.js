@@ -46,9 +46,32 @@ export async function listEvents(query = {}) {
     : sanitizeWeights(persona?.weights, DEFAULT_WEIGHTS);
 
   const events = await GeopoliticalEvent.find({}).lean();
+  const affinityFor = (event) => {
+    if (!personalizationApplied || !persona?.dataVector) return 0;
+    const dv = persona.dataVector;
+    const text = [event.title, event.subtitle, event.clusterId, event.emergingTrend?.label]
+      .join(' ').toLowerCase();
+    let score = 0;
+    for (const topic of [...(dv.topics || []), ...(dv.interests || [])]) {
+      if (topic && text.includes(String(topic).toLowerCase())) score += 2;
+    }
+    for (const want of dv.wants || []) {
+      for (const word of String(want).toLowerCase().split(/\s+/)) {
+        if (word.length > 3 && text.includes(word)) score += 1;
+      }
+    }
+    const eventRegions = event.regionTags || [];
+    let regionMatches = 0;
+    for (const region of dv.regions || []) {
+      if (eventRegions.some((tag) => String(tag).toLowerCase() === String(region).toLowerCase())) regionMatches += 1;
+    }
+    score += Math.min(1, regionMatches);
+    return score;
+  };
   const ranked = events
     .map((event) => {
       const { score, breakdown } = calculateImportance(event.features, weights);
+      const affinity = affinityFor(event);
       return {
         id: event._id,
         slug: event.slug,
@@ -66,6 +89,8 @@ export async function listEvents(query = {}) {
         perspectiveCount: event.perspectiveCount || 5,
         citationCount: event.citations?.length || 0,
         importanceScore: score,
+        personaAffinity: affinity,
+        feedScore: Math.round((score + affinity) * 10) / 10,
         scoreBreakdown: breakdown,
         layers: {
           brief: { minutes: event.layers?.brief?.minutes, title: event.layers?.brief?.title },
@@ -74,7 +99,11 @@ export async function listEvents(query = {}) {
         },
       };
     })
-    .sort((a, b) => b.importanceScore - a.importanceScore || new Date(b.eventDate) - new Date(a.eventDate))
+    .sort((a, b) => {
+      const left = personalizationApplied && persona ? b.feedScore - a.feedScore : b.importanceScore - a.importanceScore;
+      if (left !== 0) return left;
+      return new Date(b.eventDate) - new Date(a.eventDate);
+    })
     .map((event, index) => ({ ...event, rank: index + 1 }));
 
   return {

@@ -91,7 +91,7 @@ export default function MangaNewsPage() {
     setLoading(true);
     setError(null);
     try {
-      const result = await api.getNews({ pageSize: 12 });
+      const result = await api.getNews({ category: 'politics', pageSize: 12 });
       setArticles(result.articles || []);
       setEpisodeIndex(0);
       setPanelIndex(0);

@@ -13,7 +13,7 @@ const personas = [
     isPredefined: true,
     weights: { emergingTrends: 75, expertImpact: 72, historicalPrecedent: 55, regionalProximity: 55, humanitarianImpact: 82 },
     regionFocus: ['Global', 'EU', 'India', 'China'],
-    dataVector: { topics: ['climate adaptation', 'water stress', 'critical minerals', 'glaciers'], interests: ['climate', 'environment', 'water', 'energy transition'], regions: ['Global', 'EU', 'India', 'China'], readingDepth: 'extended', preferredLanguages: ['English', 'German'], interactionSignals: 11, newsCategories: ['environment', 'science', 'technology'], contentTypes: ['data', 'analysis'], wants: ['climate impact', 'sustainability', 'adaptation'] },
+    dataVector: { topics: ['climate adaptation', 'water stress', 'critical minerals', 'glaciers'], interests: ['climate', 'environment', 'water', 'energy transition'], regions: ['Global', 'EU', 'India', 'China'], readingDepth: 'extended', preferredLanguages: ['English', 'German'], interactionSignals: 11, newsCategories: ['environment', 'science', 'technology', 'politics'], contentTypes: ['data', 'analysis'], wants: ['climate impact', 'sustainability', 'adaptation'] },
   },
   {
     name: 'Peace Advocate',
@@ -29,7 +29,7 @@ const personas = [
     isPredefined: true,
     weights: { emergingTrends: 65, expertImpact: 70, historicalPrecedent: 60, regionalProximity: 60, humanitarianImpact: 40 },
     regionFocus: ['Global', 'EU', 'US', 'China', 'India'],
-    dataVector: { topics: ['trade', 'tariffs', 'supply chains', 'critical minerals'], interests: ['trade', 'markets', 'supply chains', 'economics'], regions: ['Global', 'EU', 'US', 'China', 'India'], readingDepth: 'intermediate', preferredLanguages: ['English'], interactionSignals: 12, newsCategories: ['business', 'finance', 'technology'], contentTypes: ['data', 'markets'], wants: ['market impact', 'trade flows', 'supply chains'] },
+    dataVector: { topics: ['trade', 'tariffs', 'supply chains', 'critical minerals'], interests: ['trade', 'markets', 'supply chains', 'economics'], regions: ['Global', 'EU', 'US', 'China', 'India'], readingDepth: 'intermediate', preferredLanguages: ['English'], interactionSignals: 12, newsCategories: ['business', 'finance', 'technology', 'politics'], contentTypes: ['data', 'markets'], wants: ['market impact', 'trade flows', 'supply chains'] },
   },
   {
     name: 'National Security Analyst',

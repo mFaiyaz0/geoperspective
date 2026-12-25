@@ -6,7 +6,7 @@ import { useApp, WEIGHT_META } from '../../context/AppContext.jsx';
 const REGIONS = ['Global', 'India', 'China', 'US', 'Russia', 'EU'];
 const LANGUAGES = ['English', 'French', 'German', 'Spanish', 'Italian', 'Portuguese', 'Russian', 'Chinese', 'Japanese', 'Arabic', 'Hindi', 'Turkish'];
 const INTERESTS = ['Diplomacy', 'Climate', 'Trade', 'Security', 'Humanitarian', 'Technology', 'Energy', 'Health', 'Environment', 'Markets', 'Maritime', 'Water'];
-const NEWS_CATEGORIES = ['general', 'world', 'technology', 'business', 'science', 'health', 'politics', 'finance', 'environment', 'security', 'energy'];
+const NEWS_CATEGORIES = ['politics', 'general', 'world', 'technology', 'business', 'science', 'health', 'finance', 'environment', 'security', 'energy'];
 const CONTENT_TYPES = [
   { value: 'breaking', label: 'Breaking news' },
   { value: 'analysis', label: 'In-depth analysis' },

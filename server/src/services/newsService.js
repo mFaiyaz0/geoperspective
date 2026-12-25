@@ -247,6 +247,9 @@ export async function getNews({ language, country, category, keywords, page = 1,
       resolvedCategory = dv.newsCategories[0];
     }
   }
+  if (!resolvedCategory) {
+    resolvedCategory = 'politics';
+  }
   const selectedLanguage = !resolvedLanguage || resolvedLanguage === 'all' ? 'all' : resolvedLanguage;
   const params = { language: selectedLanguage, country: resolvedCountry, category: resolvedCategory, keywords, page, pageSize, imagesOnly, personaId: persona?._id || persona?.id || null };
   const key = cacheKey(params);

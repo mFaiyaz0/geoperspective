@@ -7,8 +7,8 @@ import PersonaCorner from '../components/persona/PersonaCorner.jsx';
 import { EmptyState, ErrorPanel, LoadingBlock, PageHeader, formatDate } from '../components/ui/Primitives.jsx';
 
 const CATEGORIES = [
-  'general', 'world', 'technology', 'business', 'science', 'health', 'sports',
-  'entertainment', 'politics', 'finance', 'environment', 'programming', 'lifestyle',
+  'politics', 'general', 'world', 'technology', 'business', 'science', 'health', 'sports',
+  'entertainment', 'finance', 'environment', 'programming', 'lifestyle',
   'travel', 'culture', 'education', 'security', 'energy',
 ];
 
@@ -56,7 +56,7 @@ export default function NewsPage() {
   const [searchParams] = useSearchParams();
   const [query, setQuery] = useState(searchParams.get('q') || '');
   const [debouncedQuery, setDebouncedQuery] = useState(searchParams.get('q') || '');
-  const [category, setCategory] = useState('general');
+  const [category, setCategory] = useState('politics');
   const [filtersTouched, setFiltersTouched] = useState(false);
   const [language, setLanguage] = useState('');
   const [country, setCountry] = useState('');
@@ -133,6 +133,17 @@ export default function NewsPage() {
     }
     for (const region of dv.regions || []) {
       if (region && text.includes(String(region).toLowerCase())) score += 1;
+    }
+    for (const type of dv.contentTypes || []) {
+      const typeWords = String(type).toLowerCase().split(/\s+/);
+      for (const word of typeWords) {
+        if (word.length > 3 && text.includes(word)) score += 1;
+      }
+    }
+    const published = new Date(article.publishedAt);
+    if (!Number.isNaN(published.getTime())) {
+      const ageHours = (Date.now() - published.getTime()) / 3600000;
+      score += Math.max(0, 3 - ageHours / 24);
     }
     return score;
   };
